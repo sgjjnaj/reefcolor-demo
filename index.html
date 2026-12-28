@@ -1,9 +1,10 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>彩焦相机迭代方案</title><style>/* ==========================================================================
-   ReefColor Showcase — Strict Apple HIG Design System (See DESIGN.md)
-   Layer 1 (Content): Pure #ffffff + Standard Apple Grouped Surface #f5f5f7
-                      Zero card drop-shadows, zero glass clutter, 4/8pt grid.
-   Layer 2 (Chrome):  True 7-Layer Apple Liquid Glass ONLY on floating nav,
-                      sliding convex lens, clear photo pills & primary controls.
+   ReefColor Showcase — Strict Apple HIG Design System v14 (See DESIGN.md)
+   1. Single-row 48px Floating Liquid Glass Tab Pill + Detached Circular Reset Orb
+   2. Pure White Editorial Rhythm alternating with strategic #f5f5f7 grouped blocks
+   3. Quiet Silver-Crystal Rim at rest + Real 3-Channel RGB SVG Dispersion on scroll
+   4. Lightweight Silver-Hairline Mini-Viewfinders & Keynote-Grade Annotations
+   5. Balanced 39.5% / 60.5% Magazine Spread Composition
    ========================================================================== */
 *{box-sizing:border-box}
 :root{
@@ -15,7 +16,7 @@
   --ink-2:rgba(60,60,67,.74);
   --ink-3:rgba(60,60,67,.58);
   --sep:rgba(60,60,67,.11);
-  --sep-strong:rgba(60,60,67,.18);
+  --sep-strong:rgba(60,60,67,.20);
   --brand:#124d40;
   --brand-soft:rgba(18,77,64,.09);
   --mark:#dc3d26;
@@ -24,7 +25,7 @@
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;
 
   /* Continuous Corner Tokens */
-  --r-sm:12px;--r-md:16px;--r-lg:20px;--r-bar:28px;--r-pill:999px;
+  --r-sm:12px;--r-md:16px;--r-lg:20px;--r-pill:999px;
 
   /* Apple Motion Curves */
   --ease-apple:cubic-bezier(.32,.72,0,1);
@@ -41,7 +42,8 @@ html,body{
   font-variant-numeric:tabular-nums;
 }
 
-main{display:grid;grid-template-columns:42% 58%;height:100dvh;overflow:hidden;background:var(--bg)}
+/* Balanced Magazine Spread: outer left margin ≈ inner gutter ≈ outer right margin */
+main{display:grid;grid-template-columns:39.5% 60.5%;height:100dvh;overflow:hidden;background:var(--bg)}
 .left-pane{height:100dvh;overflow:hidden;background:var(--bg);position:relative}
 iframe{width:100%;height:100%;border:0;display:block}
 
@@ -49,33 +51,42 @@ iframe{width:100%;height:100%;border:0;display:block}
   height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;background:var(--bg);
 }
-article{min-height:100%;display:flex;flex-direction:column;padding:0 4vw var(--s-10);max-width:928px}
+article{min-height:100%;display:flex;flex-direction:column;padding:0 4.2vw var(--s-10) 2.2vw;max-width:948px}
 button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;padding:0}
 .sf-ico{width:14px;height:14px;flex:none;display:inline-block;vertical-align:-2px}
+.sf-ico-lg{width:17px;height:17px;flex:none;display:block}
+.sf-mini{width:15px;height:15px;flex:none;display:inline-block;color:var(--brand)}
+
+/* Quiet Scroll-Away Page Title Above the Floating Liquid Glass Bar */
+.page-kicker{
+  display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;
+  padding:var(--s-5) 4px 4px;
+}
+.page-kicker b{font-size:14px;font-weight:680;letter-spacing:-.015em;color:var(--ink)}
+.page-kicker span{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:.008em}
 
 /* ==========================================================================
-   LAYER 2 — TRUE 7-LAYER APPLE LIQUID GLASS (Floating Chrome ONLY)
-   1. Backdrop  2. Continuous Shape  3. Translucent Tint  4. SDF Refraction
-   5. Specular Dome & Pointer Light  6. RGB Chromatic Dispersion  7. Contact Shadow
+   LAYER 2 — TRUE 7-LAYER APPLE LIQUID GLASS (Restrained Silver-Crystal at Rest,
+   Live 3-Channel RGB Optical Dispersion via SVG when Content Scrolls Beneath)
    ========================================================================== */
 .lg-glass{
   position:relative;
   isolation:isolate;
-  --mx:26%;--my:0%;--ang:132deg;--glow:0;
+  --mx:28%;--my:0%;--ang:132deg;--glow:0;
 }
-/* Layer 5 + Layer 6: Specular Rim + Subtle Coral/Cyan/Violet Chromatic Edge Dispersion */
+/* Restrained Silver-White Fresnel Rim (quiet on pure #ffffff, whisper-prismatic) */
 .lg-glass::before{
   content:"";
-  position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  position:absolute;inset:0;border-radius:inherit;padding:1.25px;
   background:linear-gradient(
     var(--ang),
     rgba(255,255,255,1) 0%,
-    rgba(255,176,138,.48) 14%,
-    rgba(255,255,255,.88) 32%,
-    rgba(255,255,255,.22) 54%,
-    rgba(130,210,255,.54) 76%,
-    rgba(206,158,255,.46) 90%,
-    rgba(255,255,255,.96) 100%
+    rgba(255,224,208,.26) 16%,
+    rgba(255,255,255,.94) 34%,
+    rgba(255,255,255,.28) 56%,
+    rgba(192,226,255,.32) 78%,
+    rgba(224,206,255,.24) 90%,
+    rgba(255,255,255,.98) 100%
   );
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;
@@ -83,106 +94,81 @@ button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;pad
   mask-composite:exclude;
   pointer-events:none;z-index:4;
 }
-/* Layer 5: Overhead Meniscus Reflection + Pointer-Tracking Caustic Sheen */
+/* Clean Overhead Meniscus Specular + Pointer-Tracking Caustic Light */
 .lg-glass::after{
   content:"";
   position:absolute;inset:0;border-radius:inherit;
   background:
-    radial-gradient(220px circle at var(--mx) var(--my), rgba(255,255,255,.88) 0%, rgba(212,235,255,.22) 38%, transparent 70%),
-    linear-gradient(180deg, rgba(255,255,255,.68) 0%, rgba(255,255,255,.10) 36%, transparent 56%, rgba(180,206,238,.12) 100%);
+    radial-gradient(200px circle at var(--mx) var(--my), rgba(255,255,255,.92) 0%, rgba(226,240,255,.18) 40%, transparent 72%),
+    linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.12) 38%, transparent 62%);
   box-shadow:
-    inset 0 2px 1.5px rgba(255,255,255,.96),
-    inset 0 -2px 4px rgba(15,23,42,.08),
-    inset 1.5px 0 2px rgba(255,152,112,.14),
-    inset -1.5px 0 2px rgba(108,198,255,.18);
-  opacity:calc(.82 + var(--glow) * .18);
+    inset 0 2px 1.5px rgba(255,255,255,.98),
+    inset 0 -1.5px 3px rgba(15,23,42,.065);
+  opacity:calc(.84 + var(--glow) * .16);
   pointer-events:none;z-index:-1;
   transition:opacity .24s ease;
 }
 .lg-glass:hover{--glow:1}
 
-/* Floating Sticky Navigation Island + Apple Scroll Edge Effect */
+/* iOS 26 Single-Row Sticky Float (48px Pill + Detached 48x48 Circular Reset Orb) */
 .top-sticky{
   position:sticky;top:0;z-index:30;
-  padding:var(--s-4) 0 var(--s-2);
+  padding:var(--s-3) 0 var(--s-2);
   margin-bottom:var(--s-6);
-  background:linear-gradient(180deg,#ffffff 0%,#ffffff 22px,rgba(255,255,255,.86) 34px,rgba(255,255,255,0) 62px);
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 14px,rgba(255,255,255,.82) 26px,rgba(255,255,255,0) 52px);
 }
-.top-glass-bar{
-  border-radius:var(--r-bar);
-  padding:var(--s-3) var(--s-3) var(--s-2);
-  background:linear-gradient(180deg,rgba(255,255,255,.70) 0%,rgba(242,246,252,.56) 100%);
+.top-float-row{
+  display:flex;align-items:center;gap:10px;
+}
+
+/* Single-Row Floating 48px Liquid Glass Tab Pill */
+nav.lg-tabs{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:4px;
+  height:48px;padding:4px;border-radius:var(--r-pill);
+  background:linear-gradient(180deg,rgba(248,250,253,.74) 0%,rgba(238,242,248,.62) 100%);
   backdrop-filter:blur(26px) saturate(185%);
   -webkit-backdrop-filter:blur(26px) saturate(185%);
   box-shadow:
-    0 18px 44px -12px rgba(15,23,42,.15),
-    0 4px 12px -2px rgba(15,23,42,.06),
-    0 0 0 .5px rgba(15,23,42,.08);
-  display:flex;flex-direction:column;gap:var(--s-2);
+    0 14px 36px -10px rgba(15,23,42,.14),
+    0 3px 10px -2px rgba(15,23,42,.06),
+    0 0 0 .5px rgba(15,23,42,.085);
+  overflow-x:auto;scrollbar-width:none;
 }
 @supports (backdrop-filter: url(#lg-prism-bar)) {
-  .top-glass-bar{
-    backdrop-filter:url(#lg-prism-bar) blur(14px) saturate(180%) brightness(1.03);
+  nav.lg-tabs{
+    backdrop-filter:url(#lg-prism-bar) blur(14px) saturate(185%) brightness(1.03);
   }
 }
 
-header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:0 var(--s-2)}
-.brand{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap}
-.brand b{font-size:15px;font-weight:700;letter-spacing:-.018em;color:var(--ink)}
-.brand span{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:.008em}
-
-/* Floating Glass Pill Button (Header Reset) */
-.lg-pill{
-  display:inline-flex;align-items:center;gap:6px;
-  height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);
-  font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;
-  background:linear-gradient(180deg,rgba(255,255,255,.84) 0%,rgba(235,240,248,.70) 100%);
-  backdrop-filter:blur(16px) saturate(175%);-webkit-backdrop-filter:blur(16px) saturate(175%);
-  box-shadow:0 5px 14px -3px rgba(15,23,42,.11),0 1px 3px rgba(15,23,42,.06),0 0 0 .5px rgba(15,23,42,.08);
-  transition:transform .28s var(--ease-spring),box-shadow .22s ease;
-}
-.lg-pill:hover{transform:translateY(-1px);box-shadow:0 8px 20px -4px rgba(15,23,42,.15),0 2px 5px rgba(15,23,42,.07),0 0 0 .5px rgba(15,23,42,.12)}
-.lg-pill:active{transform:scale(.95)}
-
-/* Apple iOS 26 Floating GlassTabs (Pillowy Convex Sliding Lens) */
-nav.lg-tabs{
-  position:relative;isolation:isolate;
-  display:flex;align-items:center;gap:4px;
-  padding:4px;border-radius:var(--r-pill);
-  background:rgba(15,23,42,.058);
-  box-shadow:inset 0 1.5px 3px rgba(15,23,42,.09),inset 0 -1px 0 rgba(255,255,255,.85);
-  overflow-x:auto;scrollbar-width:none;
-}
+/* Pillowy Convex Crystal Active Lens */
 .lg-lens{
-  position:absolute;top:3px;bottom:3px;left:0;width:0;
+  position:absolute;top:4px;bottom:4px;left:0;width:0;
   border-radius:var(--r-pill);pointer-events:none;z-index:1;
-  /* Pillowy convex crystal cushion modeled directly on iOS 26 active tab lens */
-  background:
-    radial-gradient(120% 90% at 50% 8%, rgba(255,255,255,1) 0%, rgba(246,250,255,.92) 52%, rgba(226,235,246,.88) 100%);
+  background:radial-gradient(125% 95% at 50% 6%, rgba(255,255,255,1) 0%, rgba(248,250,254,.94) 58%, rgba(232,238,247,.90) 100%);
   box-shadow:
-    0 8px 20px -4px rgba(15,23,42,.18),
-    0 2px 6px rgba(15,23,42,.08),
-    0 0 0 .5px rgba(15,23,42,.07),
+    0 7px 18px -4px rgba(15,23,42,.16),
+    0 2px 5px rgba(15,23,42,.07),
+    0 0 0 .5px rgba(15,23,42,.065),
     inset 0 2.5px 2px rgba(255,255,255,1),
-    inset 0 -3px 5px rgba(145,168,196,.24),
-    inset 2px 0 2px rgba(255,160,122,.22),
-    inset -2px 0 2px rgba(108,202,255,.26);
+    inset 0 -2.5px 4px rgba(145,165,190,.20),
+    inset 1.5px 0 1.5px rgba(255,200,175,.14),
+    inset -1.5px 0 1.5px rgba(155,215,255,.18);
   transition:transform .42s var(--ease-apple),width .42s var(--ease-apple),box-shadow .28s ease;
   will-change:transform,width;
 }
 .lg-lens.moving{
   box-shadow:
-    0 12px 26px -4px rgba(18,77,64,.24),
-    0 3px 8px rgba(15,23,42,.10),
-    0 0 0 .5px rgba(18,77,64,.14),
+    0 10px 24px -4px rgba(18,77,64,.22),
+    0 2px 6px rgba(15,23,42,.09),
+    0 0 0 .5px rgba(18,77,64,.12),
     inset 0 3px 2px rgba(255,255,255,1),
-    inset 0 -3px 5px rgba(120,175,210,.28),
-    inset 2.5px 0 3px rgba(255,150,110,.34),
-    inset -2.5px 0 3px rgba(96,198,255,.38);
+    inset 2px 0 2.5px rgba(255,170,135,.26),
+    inset -2px 0 2.5px rgba(110,205,255,.30);
 }
 nav.lg-tabs button{
   position:relative;z-index:2;flex:1;
-  height:36px;padding:0 var(--s-3);border-radius:var(--r-pill);
+  height:40px;padding:0 var(--s-3);border-radius:var(--r-pill);
   font-size:13px;font-weight:540;color:var(--ink-2);white-space:nowrap;
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   transition:color .22s ease,transform .22s var(--ease-spring);
@@ -193,6 +179,33 @@ nav.lg-tabs button:active{transform:scale(.96)}
 nav.lg-tabs button.active{color:var(--ink);font-weight:700}
 nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
 
+/* Detached Circular Liquid Glass Reset Orb (48x48 iOS 26 Droplet) */
+.reset-orb{
+  flex:none;width:48px;height:48px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(238,242,248,.64) 100%);
+  backdrop-filter:blur(26px) saturate(185%);
+  -webkit-backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:
+    0 14px 34px -10px rgba(15,23,42,.15),
+    0 3px 9px -2px rgba(15,23,42,.06),
+    0 0 0 .5px rgba(15,23,42,.085);
+  transition:transform .28s var(--ease-spring),box-shadow .22s ease,color .18s ease;
+}
+@supports (backdrop-filter: url(#lg-prism-pill)) {
+  .reset-orb{
+    backdrop-filter:url(#lg-prism-pill) blur(10px) saturate(185%) brightness(1.03);
+  }
+}
+.reset-orb:hover{
+  transform:translateY(-1px) scale(1.03);color:var(--brand);
+  box-shadow:0 16px 38px -10px rgba(15,23,42,.20),0 4px 10px -2px rgba(15,23,42,.08),0 0 0 .5px rgba(15,23,42,.12);
+}
+.reset-orb:active{transform:scale(.93)}
+.reset-orb svg{transition:transform .45s var(--ease-apple)}
+.reset-orb:hover svg{transform:rotate(-45deg)}
+
 /* Clear 7-Layer Liquid Glass Pill Floating Over Rich Photography */
 .story-glass-pill{
   position:absolute;right:var(--s-3);bottom:var(--s-3);z-index:5;
@@ -200,22 +213,21 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
   height:34px;padding:0 var(--s-3);border-radius:var(--r-pill);
   font-size:12px;font-weight:620;color:#fff;letter-spacing:.01em;
   text-shadow:0 1px 3px rgba(0,0,0,.48);
-  /* Apple HIG Clear Liquid Glass + 35% adaptive dark scrim for photo legibility */
   background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(14,18,26,.38) 100%);
   backdrop-filter:blur(12px) saturate(185%) brightness(1.04);
   -webkit-backdrop-filter:blur(12px) saturate(185%) brightness(1.04);
   box-shadow:
     0 10px 26px rgba(0,0,0,.28),
     0 2px 6px rgba(0,0,0,.16),
-    inset 0 2px 1.2px rgba(255,255,255,.78),
-    inset 0 -2px 3px rgba(0,0,0,.28),
-    inset 2px 0 2px rgba(255,156,118,.34),
-    inset -2px 0 2px rgba(102,210,255,.38);
-  transition:transform .3s var(--ease-spring),background .22s ease;
+    inset 0 2px 1.2px rgba(255,255,255,.80),
+    inset 0 -2px 3px rgba(0,0,0,.26),
+    inset 1.5px 0 1.5px rgba(255,170,138,.28),
+    inset -1.5px 0 1.5px rgba(118,214,255,.32);
+  transition:transform .3s var(--ease-spring);
 }
 .story-glass-pill::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;
-  background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,180,145,.52) 18%,rgba(255,255,255,.26) 48%,rgba(128,215,255,.68) 80%,rgba(218,166,255,.58) 100%);
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;
+  background:linear-gradient(135deg,rgba(255,255,255,.94) 0%,rgba(255,190,158,.42) 18%,rgba(255,255,255,.24) 48%,rgba(136,216,255,.56) 80%,rgba(218,176,255,.46) 100%);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
 }
@@ -229,7 +241,7 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
 /* Segmented Liquid Glass Control (Album Switcher) */
 .ab-switch{
   display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:var(--r-pill);
-  background:rgba(15,23,42,.058);
+  background:rgba(15,23,42,.055);
   box-shadow:inset 0 1px 2.5px rgba(15,23,42,.08),inset 0 -1px 0 rgba(255,255,255,.85);
 }
 .ab-btn{
@@ -242,10 +254,9 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
 .ab-btn.cur{
   background:linear-gradient(180deg,rgba(24,104,86,.94),rgba(14,72,58,.98));color:#fff;
   box-shadow:
-    0 6px 16px -3px rgba(18,77,64,.38),
+    0 6px 16px -3px rgba(18,77,64,.36),
     inset 0 1.8px .8px rgba(255,255,255,.46),
-    inset 0 -1.5px 2px rgba(0,0,0,.22),
-    inset 1px 0 1px rgba(120,230,200,.24);
+    inset 0 -1.5px 2px rgba(0,0,0,.22);
 }
 
 /* Prominent Liquid Glass Primary CTA (.buttonStyle(.glassProminent)) */
@@ -253,29 +264,28 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
   display:inline-flex;align-items:center;gap:6px;
   height:40px;padding:0 var(--s-5);border-radius:var(--r-pill);
   font-size:13.5px;font-weight:620;color:#fff;letter-spacing:-.005em;
-  background:linear-gradient(180deg,rgba(38,44,54,.90) 0%,rgba(16,19,24,.96) 100%);
+  background:linear-gradient(180deg,rgba(38,44,54,.92) 0%,rgba(16,19,24,.97) 100%);
   box-shadow:
-    0 12px 28px -6px rgba(15,23,42,.34),
-    0 3px 8px rgba(15,23,42,.16),
+    0 12px 28px -6px rgba(15,23,42,.32),
+    0 3px 8px rgba(15,23,42,.15),
     inset 0 2px 1.2px rgba(255,255,255,.42),
-    inset 0 -2px 3px rgba(0,0,0,.38);
+    inset 0 -2px 3px rgba(0,0,0,.36);
   transition:transform .28s var(--ease-spring),box-shadow .22s ease,filter .2s ease;
 }
 .lg-cta::before{
-  background:linear-gradient(var(--ang),rgba(255,255,255,.68) 0%,rgba(255,176,140,.34) 22%,rgba(255,255,255,.08) 54%,rgba(128,212,255,.42) 86%,rgba(255,255,255,.52) 100%);
+  background:linear-gradient(var(--ang),rgba(255,255,255,.64) 0%,rgba(255,210,185,.22) 22%,rgba(255,255,255,.08) 54%,rgba(165,220,255,.28) 86%,rgba(255,255,255,.48) 100%);
 }
 .lg-cta::after{
   background:
-    radial-gradient(150px circle at var(--mx) var(--my), rgba(255,255,255,.28) 0%, transparent 64%),
-    linear-gradient(180deg, rgba(255,255,255,.22) 0%, transparent 48%);
+    radial-gradient(150px circle at var(--mx) var(--my), rgba(255,255,255,.26) 0%, transparent 64%),
+    linear-gradient(180deg, rgba(255,255,255,.20) 0%, transparent 48%);
   box-shadow:none;
 }
-.lg-cta:hover{transform:translateY(-1.5px);filter:brightness(1.07);box-shadow:0 16px 32px -6px rgba(15,23,42,.42),inset 0 2px 1.2px rgba(255,255,255,.52)}
+.lg-cta:hover{transform:translateY(-1.5px);filter:brightness(1.07);box-shadow:0 16px 32px -6px rgba(15,23,42,.40),inset 0 2px 1.2px rgba(255,255,255,.50)}
 .lg-cta:active{transform:scale(.96)}
 
 /* ==========================================================================
-   LAYER 1 — CONTENT LAYER (Pure Apple #ffffff + Standard #f5f5f7 Surfaces)
-   NO Liquid Glass, NO floating shadow clutter, generous 4/8pt whitespace.
+   LAYER 1 — ALTERNATING PURE WHITE EDITORIAL & STRATEGIC #f5f5f7 SURFACES
    ========================================================================== */
 #deck{flex:1;display:flex;flex-direction:column}
 #deck.deck-enter{animation:appleReveal .22s var(--ease-apple) both}
@@ -300,7 +310,7 @@ h1{
   margin:var(--s-3) 2px 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);letter-spacing:.006em;
 }
 
-/* Standard Apple Grouped Surface (#f5f5f7 — Zero Drop Shadow) */
+/* Strategic Grouped Surface (#f5f5f7 — used ONLY for Evidence, Inset Directory & Flow) */
 .apple-group{
   background:var(--surface);
   border-radius:var(--r-lg);
@@ -323,19 +333,20 @@ h1{
   padding:4px var(--s-3);border-radius:var(--r-pill);
 }
 
-/* 00 总览: Personas, Research Basis, Apple Inset Grouped Directory */
-.persona-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-5)}
-.persona-col{padding:var(--s-4) var(--s-5)}
+/* Pure White Open Editorial Rows (Breaks up repetitive gray blocks!) */
+.persona-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-6);margin-top:var(--s-6)}
+.persona-col{padding-top:var(--s-3);border-top:1px solid var(--sep-strong)}
 .persona-col b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.008em}
-.persona-col p{margin:0;font-size:13px;line-height:1.60;color:var(--ink-2);text-wrap:pretty}
+.persona-col p{margin:0;font-size:13px;line-height:1.62;color:var(--ink-2);text-wrap:pretty}
 
-.basis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
-.basis-item{padding:var(--s-4) var(--s-5)}
-.basis-item small{display:block;font-size:11.5px;font-weight:660;color:var(--brand);margin-bottom:4px;letter-spacing:.01em}
-.basis-item b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.008em}
-.basis-item p{margin:0;font-size:12.5px;line-height:1.56;color:var(--ink-2)}
+.basis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-6)}
+.basis-item{padding-top:var(--s-3);border-top:1px solid var(--sep-strong)}
+.basis-label{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px}
+.basis-item small{font-size:11.5px;font-weight:660;color:var(--brand);letter-spacing:.01em}
+.basis-item b{display:block;font-size:14.5px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+.basis-item p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2)}
 
-/* Authentic Apple iOS/macOS Inset Grouped List */
+/* Authentic Apple iOS/macOS Inset Grouped List (Strategic #f5f5f7 Anchor!) */
 .dir-list{
   background:var(--surface);border-radius:var(--r-lg);overflow:hidden;
 }
@@ -382,7 +393,7 @@ h1{
 
 /* Figures (100% natural aspect ratio, clean frameless Apple media presentation) */
 .fig{display:flex;flex-direction:column;gap:var(--s-2)}
-.fig.hl .anno-wrap{box-shadow:0 0 0 2px var(--brand)}
+.fig.hl .anno-wrap{box-shadow:0 0 0 1.8px var(--brand)}
 .anno-wrap{
   position:relative;width:100%;border-radius:var(--r-md);overflow:hidden;background:#0e0f12;
   cursor:zoom-in;
@@ -399,58 +410,69 @@ h1{
 .fig.hl .pill-tag{background:var(--brand);color:#fff}
 .fig-cap{margin:0;padding:0 2px;font-size:12.5px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
 
-/* Competitor Strip & Flow (Standard Apple #f5f5f7) */
-.comp-notes{margin-top:var(--s-4);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
-.cn-col{padding:var(--s-4)}
+/* Competitor Strip (Pure White Editorial Columns — Calm Keynote Pins) */
+.comp-notes{margin-top:var(--s-5);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
+.cn-col{padding-top:var(--s-3);border-top:1px solid var(--sep-strong)}
 .cn-col b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:4px}
 .cn-pin{
-  width:18px;height:18px;border-radius:50%;background:var(--mark);color:#fff;
+  width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;
   font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;
 }
-.cn-col p{margin:0;font-size:12.5px;line-height:1.54;color:var(--ink-2);text-wrap:pretty}
+.cn-pin.brand{background:var(--brand)}
+.cn-col p{margin:0;font-size:12.5px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
 
 .mviz-flow{
-  margin-top:var(--s-4);padding:var(--s-4) var(--s-5);
+  margin-top:var(--s-5);padding:var(--s-4) var(--s-5);
   display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);
 }
 .mf-step small{display:block;font-size:11px;font-weight:700;color:var(--brand);margin-bottom:2px;letter-spacing:.01em}
 .mf-step b{display:block;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:2px}
 .mf-step span{display:block;font-size:12px;line-height:1.48;color:var(--ink-2)}
 
-/* 4-Scene Phone Viewfinder Cards */
+/* 4-Scene Lightweight Silver-Hairline Mini-Viewfinder Cards (Harmonized with Silver 17 Pro Max) */
 .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
 .pv-card{display:flex;flex-direction:column;gap:var(--s-2)}
-.pv-phone{
-  background:#070709;border-radius:var(--r-lg);padding:8px;
-  border:1.5px solid #2c2f36;
-  display:flex;flex-direction:column;gap:6px;cursor:zoom-in;
+.pv-frame{
+  position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r-md);overflow:hidden;
+  background:#111316;cursor:zoom-in;
+  box-shadow:0 10px 26px -10px rgba(15,23,42,.18),0 0 0 1px rgba(15,23,42,.10),inset 0 0 0 1px rgba(255,255,255,.22);
+  transition:transform .32s var(--ease-apple),box-shadow .28s ease;
 }
-.pv-top{display:flex;align-items:center;justify-content:space-between;padding:0 5px;height:16px;color:#fff;font-size:9px;font-weight:600}
-.pv-island{width:46px;height:11px;border-radius:99px;background:#000;border:1px solid rgba(255,255,255,.12)}
-.pv-fmt{padding:1.5px 6px;border-radius:99px;background:rgba(255,255,255,.12);font-size:8.5px;color:rgba(255,255,255,.88)}
-.pv-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#111}
-.pv-stage img{width:100%;height:100%;object-fit:cover;display:block}
-.pv-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.pv-frame:hover{transform:translateY(-2px);box-shadow:0 14px 32px -10px rgba(15,23,42,.24),0 0 0 1px rgba(15,23,42,.14)}
+.pv-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.pv-top{
+  position:absolute;left:10px;right:10px;top:9px;z-index:3;pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.pv-chip{
+  padding:2.5px 8px;border-radius:999px;font-size:9.5px;font-weight:620;color:rgba(255,255,255,.94);
+  background:rgba(16,18,24,.36);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid rgba(255,255,255,.24);letter-spacing:.01em;
+}
+.pv-chip b{color:#ff7b54;font-weight:720}
 .pv-hint{
-  position:absolute;left:50%;transform:translateX(-50%);
-  padding:3px 10px;border-radius:99px;font-size:9.5px;font-weight:600;color:#fff;white-space:nowrap;
-  background:rgba(24,24,30,.38);backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);
+  position:absolute;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;
+  padding:3px 10px;border-radius:999px;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;
+  background:rgba(18,20,26,.38);backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);
   border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.45);
 }
-.pv-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
-.pv-pill{
-  display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 8px;border-radius:99px;
-  background:rgba(24,24,30,.36);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
-  border:1px solid rgba(255,255,255,.28);font-size:9.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.38);
+.pv-hud{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:3;pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
 }
-.pv-btn{padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.92);font-weight:600;font-size:9px}
-.pv-btn.on{background:rgba(238,238,246,.34);color:#fff;box-shadow:inset 0 1px .5px rgba(255,255,255,.5)}
-.pv-dots{width:22px;height:22px;border-radius:50%;flex:none;background:rgba(24,24,30,.38);border:1px solid rgba(255,255,255,.26);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;letter-spacing:1px}
-.pv-dock{display:flex;align-items:center;justify-content:space-between;padding:2px 10px 1px}
-.pv-zoom{display:inline-flex;gap:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);font-size:8.5px;font-weight:600;color:rgba(255,255,255,.65)}
-.pv-zoom b{color:#ff6347}
-.pv-shutter{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
-.pv-mode{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pv-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3.5px 4.5px 3.5px 9px;border-radius:999px;
+  background:rgba(18,20,26,.36);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
+  border:1px solid rgba(255,255,255,.28);font-size:10px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.38);
+}
+.pv-btn{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.92);font-weight:600;font-size:9.5px}
+.pv-btn.on{background:rgba(240,242,248,.36);color:#fff;box-shadow:inset 0 1px .5px rgba(255,255,255,.55)}
+.pv-dots{
+  width:24px;height:24px;border-radius:50%;flex:none;
+  background:rgba(18,20,26,.38);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.26);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;letter-spacing:1px;
+}
 .pv-meta{display:flex;flex-direction:column;gap:2px;padding:0 2px}
 .pv-meta b{font-size:13.5px;font-weight:660;color:var(--ink)}
 .pv-meta small{font-size:12.5px;line-height:1.50;color:var(--ink-2)}
@@ -474,9 +496,10 @@ h1{
 .callouts{display:flex;flex-direction:column;gap:var(--s-4)}
 .co-item{display:flex;gap:var(--s-3);align-items:flex-start}
 .co-num{
-  flex:none;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;
+  flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;
   font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;
 }
+.co-num.brand{background:var(--brand)}
 .co-item b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:2px}
 .co-item p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
 .sort-flow{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:620;color:var(--brand)}
@@ -495,12 +518,14 @@ h1{
 .sync-link:hover{background:rgba(18,77,64,.14);transform:translateX(1px)}
 .sync-link:active{transform:scale(.96)}
 
-/* Compact 3-Column Bottom Apple Grouped Strip: Priority | Threshold | Risk */
+/* Pure White Open Editorial 3-Column Bottom Strip: Priority | Threshold | Risk */
 .pm-trio{
   border-top:1px solid var(--sep);padding:var(--s-8) 0 var(--s-2);
-  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-6);
 }
-.pm-col{padding:var(--s-4) var(--s-5)}
+.pm-col{padding-top:var(--s-3);border-top:1.5px solid var(--sep-strong)}
+.pm-col.prio{border-top-color:var(--brand)}
+.pm-col.risk{border-top-color:var(--mark)}
 .pm-col small{
   display:inline-flex;align-items:center;gap:6px;
   font-size:11.5px;font-weight:680;color:var(--ink-2);margin-bottom:6px;letter-spacing:.01em;
@@ -510,7 +535,7 @@ h1{
 .pm-col.prio small::before{background:var(--brand)}
 .pm-col.risk small{color:var(--mark)}
 .pm-col.risk small::before{background:var(--mark)}
-.pm-col p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
+.pm-col p{margin:0;font-size:12.5px;line-height:1.60;color:var(--ink-2);text-wrap:pretty}
 
 footer{
   display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);
@@ -531,11 +556,11 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
 /* Accessibility Fallbacks (Apple HIG Mandatory) */
 @media (prefers-reduced-motion: reduce){
   #deck.deck-enter{animation:none!important}
-  .lg-lens,.lg-pill,.lg-cta,.story-frame img,.story-glass-pill,.dir-row,.dir-go{transition:none!important}
+  .lg-lens,.reset-orb,.lg-cta,.story-frame img,.story-glass-pill,.dir-row,.dir-go,.pv-frame{transition:none!important}
   .lg-glass:hover{--glow:0}
 }
 @media (prefers-reduced-transparency: reduce),(prefers-contrast: more){
-  .top-glass-bar,.lg-pill{
+  nav.lg-tabs,.reset-orb{
     background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
     box-shadow:0 0 0 1px rgba(29,29,31,.24)!important;
   }
@@ -548,8 +573,8 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
   .left-pane{height:68dvh}
   article{padding:0 var(--s-4) var(--s-8)}
   .top-sticky{padding:var(--s-3) 0 var(--s-2)}
-  nav.lg-tabs button{height:44px}
-  .lg-pill{height:40px}
+  nav.lg-tabs{height:48px}
+  nav.lg-tabs button{height:40px}
   .lg-cta{height:44px}
   .grid-2,.persona-row,.basis-grid,.comp-notes,.mviz-flow,.pv-grid,.route-row,.split-anno,.pm-trio{grid-template-columns:1fr}
   .dir-row{grid-template-columns:1fr;gap:var(--s-2)}
@@ -558,7 +583,7 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
 </style>
 <svg class="lg-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <!-- 7-Layer Apple Liquid Glass: Real SDF Edge Refraction + 3-Channel RGB Spectral Dispersion -->
+    <!-- 7-Layer Apple Liquid Glass: Real SDF Bevel Refraction + 3-Channel RGB Spectral Dispersion -->
     <filter id="lg-prism-bar" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="blur"/>
       <feImage id="lg-map-bar" href="" preserveAspectRatio="none" result="map"/>
@@ -573,7 +598,7 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
       <feColorMatrix in="prism" type="saturate" values="1.45"/>
     </filter>
     <filter id="lg-prism-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.65" result="blur"/>
       <feImage id="lg-map-pill" href="" preserveAspectRatio="none" result="map"/>
       <feDisplacementMap id="lg-disp-pill-r" in="blur" in2="map" scale="28" xChannelSelector="R" yChannelSelector="G" result="dR"/>
       <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rC"/>
@@ -585,22 +610,26 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
       <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
       <feColorMatrix in="prism" type="saturate" values="1.58"/>
     </filter>
+    <!-- Soft subtle shadow for Apple Keynote thin annotation strokes -->
+    <filter id="anno-sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
   </defs>
 </svg>
 <main>
   <div class="left-pane"><iframe title="彩焦相机交互原型"></iframe></div>
   <div class="right-pane">
     <article>
+      <div class="page-kicker">
+        <b>彩焦相机迭代方案</b>
+        <span>（推荐电脑浏览器打开）</span>
+      </div>
       <div class="top-sticky">
-        <div class="top-glass-bar lg-glass">
-          <header>
-            <div class="brand"><b>彩焦相机迭代方案</b><span>（推荐电脑浏览器打开）</span></div>
-            <button class="reset lg-pill lg-glass" onclick="resetDemo()" aria-label="重置演示">
-              <svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.5V6h3.5"/></svg>
-              <span>重置演示</span>
-            </button>
-          </header>
-          <nav class="lg-tabs" role="tablist" aria-label="方案章节"><span class="lg-lens" aria-hidden="true"></span></nav>
+        <div class="top-float-row">
+          <nav class="lg-tabs lg-glass" role="tablist" aria-label="方案章节"><span class="lg-lens" aria-hidden="true"></span></nav>
+          <button class="reset-orb lg-glass" onclick="resetDemo()" title="重置演示" aria-label="重置演示">
+            <svg class="sf-ico-lg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10a5.8 5.8 0 1 0 1.65-4.05L4.2 7.6"/><path d="M4.2 3.8v3.8H8"/></svg>
+          </button>
         </div>
       </div>
       <section id="deck"></section>
@@ -627,6 +656,14 @@ const chapters=[
 const ICO_EXPAND='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3H13v3.5M13 3L8.8 7.2M6.5 13H3V9.5M3 13l4.2-4.2"/></svg>'
 const ICO_CHEV='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>'
 const ICO_ARROW='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>'
+const ICO_REC='<svg class="sf-mini" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="8.5" height="9" rx="2"/><path d="M10.5 6.8L14 4.8v6.4l-3.5-2z"/></svg>'
+const ICO_QUOTE='<svg class="sf-mini" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5A2 2 0 0 1 4.5 2.5h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6.5L3 13.8V11.5h-.5v-7z"/></svg>'
+const ICO_GRID='<svg class="sf-mini" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1.2"/><rect x="9" y="2.2" width="4.8" height="4.8" rx="1.2"/><rect x="2.2" y="9" width="4.8" height="4.8" rx="1.2"/><rect x="9" y="9" width="4.8" height="4.8" rx="1.2"/></svg>'
+
+/* Keynote-style refined SVG pin helper (clean dark/emerald badge with crisp white hairline ring) */
+function kPin(cx,cy,label,fill='#1d1d1f',r=12.5){
+  return `<g filter="url(#anno-sh)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.8"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" fill="#ffffff" font-size="${r>13?13:12}" font-weight="700">${label}</text></g>`
+}
 
 function sendCam(msg){
   let fr=$('iframe')
@@ -727,7 +764,7 @@ function bakeRefractionMap(w,h,radius,strength){
 }
 
 function initLiquidGlass(){
-  let bar=bakeRefractionMap(220,48,22,0.036)
+  let bar=bakeRefractionMap(240,48,24,0.042)
   if(bar){
     let m=$('#lg-map-bar');if(m)m.setAttribute('href',bar.href)
     let s=Math.min(bar.scale,22)
@@ -788,32 +825,25 @@ function setDeck(html,ctaText){
   $('#next').innerHTML='<span>'+ctaText+'</span>'+ICO_CHEV
 }
 
+/* Lightweight Silver-Hairline Mini-Viewfinder Card (Harmonized with Silver iPhone 17 Pro Max) */
 function phoneSceneCard({key,title,desc,zoomTxt,hintTxt,hintTop,hintLeft='50%',aiTxt,btn1,btn2,svgInner,zoomCap}){
   return `
   <div class="pv-card">
-    <div class="pv-phone" onclick="zoom('${key}','${zoomCap}')">
+    <div class="pv-frame" onclick="zoom('${key}','${zoomCap}')">
+      <img src="${P[key]}" alt="${title}">
+      <svg viewBox="0 0 420 315">${svgInner}</svg>
       <div class="pv-top">
-        <span>18:45</span>
-        <span class="pv-island"></span>
-        <span class="pv-fmt">HEIF·12</span>
+        <span class="pv-chip"><b>${zoomTxt}</b> · A</span>
+        <span class="pv-chip">HEIF·12</span>
       </div>
-      <div class="pv-stage">
-        <img src="${P[key]}" alt="${title}">
-        <svg viewBox="0 0 420 315">${svgInner}</svg>
-        <div class="pv-hint" style="top:${hintTop};left:${hintLeft}">${hintTxt}</div>
-        <div class="pv-hud">
-          <div class="pv-pill">
-            <span>${aiTxt}</span>
-            <span class="pv-btn">${btn1}</span>
-            <span class="pv-btn on"># ${btn2}</span>
-          </div>
-          <div class="pv-dots">:::</div>
+      <div class="pv-hint" style="top:${hintTop};left:${hintLeft}">${hintTxt}</div>
+      <div class="pv-hud">
+        <div class="pv-pill">
+          <span>${aiTxt}</span>
+          <span class="pv-btn">${btn1}</span>
+          <span class="pv-btn on"># ${btn2}</span>
         </div>
-      </div>
-      <div class="pv-dock">
-        <span class="pv-zoom">.5 <b>${zoomTxt}</b> 2</span>
-        <span class="pv-shutter"></span>
-        <span class="pv-mode">A</span>
+        <div class="pv-dots">:::</div>
       </div>
     </div>
     <div class="pv-meta">
@@ -837,11 +867,11 @@ function renderChapter(ch,albumMode){
         <div class="story-cap">两类最常见的人：平时掏出手机随手拍胶片的人，和看重质感、偶尔会配手柄与手动档的人。</div>
 
         <div class="persona-row">
-          <div class="persona-col apple-group">
+          <div class="persona-col">
             <b>平时随手拍的人</b>
             <p>不背参数和英文代号，只要抬手直出好颜色；拍完习惯马上看一眼，满意才留存分享。</p>
           </div>
-          <div class="persona-col apple-group">
+          <div class="persona-col">
             <b>看重质感的摄影爱好者</b>
             <p>可能因泰迅手柄装上彩焦，但出门不总带配件；能留住人的，是常用胶片和作品感相册。</p>
           </div>
@@ -854,18 +884,18 @@ function renderChapter(ch,albumMode){
           <span>先把原版摸透，再挑真问题下手</span>
         </div>
         <div class="basis-grid">
-          <div class="basis-item apple-group">
-            <small>实机走查</small>
+          <div class="basis-item">
+            <div class="basis-label">${ICO_REC}<small>实机走查</small></div>
             <b>3 段实机录屏完整复刻</b>
             <p>把原版取景、M 档、格式、水印和相册全走了一遍，左侧真机保留了全部原有功能，没凭空推翻。</p>
           </div>
-          <div class="basis-item apple-group">
-            <small>商店评论</small>
+          <div class="basis-item">
+            <div class="basis-label">${ICO_QUOTE}<small>商店评论</small></div>
             <b>10 条商店评论逐条核对</b>
             <p>翻完中国区 App Store 公开评价，明确区分哪些是用户提过的线索，哪些是我自己试拍的猜测。</p>
           </div>
-          <div class="basis-item apple-group">
-            <small>竞品参考</small>
+          <div class="basis-item">
+            <div class="basis-label">${ICO_GRID}<small>竞品参考</small></div>
             <b>只取贴合胶片的做法</b>
             <p>对照了 Apple 照片、Google Photos、Lightroom、DJI 和美图，不照搬大而全，只留日常用得上的部分。</p>
           </div>
@@ -908,9 +938,9 @@ function renderChapter(ch,albumMode){
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio apple-group"><small>整体排期思路</small><p>先把零算法成本、收益最确定的收藏和相册入口上线，再分步灰度验证内置 AI 提示。</p></div>
-        <div class="pm-col apple-group"><small>软件和硬件的关系</small><p>泰迅配件解决第一次下载，把不带配件的日常拍摄体验做顺，才能真正留住老用户。</p></div>
-        <div class="pm-col risk apple-group"><small>先说清风险</small><p>公开评论样本有限，目前都是原型假设，上线要按指标止损，不靠主观感觉硬推。</p></div>
+        <div class="pm-col prio"><small>整体排期思路</small><p>先把零算法成本、收益最确定的收藏和相册入口上线，再分步灰度验证内置 AI 提示。</p></div>
+        <div class="pm-col"><small>软件和硬件的关系</small><p>泰迅配件解决第一次下载，把不带配件的日常拍摄体验做顺，才能真正留住老用户。</p></div>
+        <div class="pm-col risk"><small>先说清风险</small><p>公开评论样本有限，目前都是原型假设，上线要按指标止损，不靠主观感觉硬推。</p></div>
       </div>`,'开始看：01 拍前收藏与风格')
     return
   }
@@ -955,8 +985,8 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_fav_v1','方案一：点中具体相机后上浮心形气泡')">
               <img src="${P.cu_fav_v1}" alt="方案一">
               <svg class="anno" viewBox="0 0 520 445">
-                <rect x="178" y="34" width="164" height="66" rx="33" fill="none" stroke="#ffd60a" stroke-width="3.5" stroke-dasharray="9 6"/>
-                <circle cx="348" cy="36" r="14" fill="#dc3d26"/><text x="348" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
+                <rect x="178" y="34" width="164" height="66" rx="33" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="2.2" filter="url(#anno-sh)"/>
+                ${kPin(346,38,'1','#124d40')}
               </svg>
             </div>
             <div class="fig-head"><b>选到具体相机后上浮气泡</b><span class="pill-tag">当前方案</span></div>
@@ -966,8 +996,8 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_fav_v2','方案二：快门左侧常驻收藏图标')">
               <img src="${P.cu_fav_v2}" alt="方案二">
               <svg class="anno" viewBox="0 0 520 445">
-                <circle cx="142" cy="417" r="34" fill="none" stroke="#ffd60a" stroke-width="3.5" stroke-dasharray="9 6"/>
-                <circle cx="176" cy="389" r="14" fill="#dc3d26"/><text x="176" y="394" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
+                <circle cx="142" cy="417" r="34" fill="none" stroke="rgba(255,255,255,.90)" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+                ${kPin(174,390,'2','#1d1d1f')}
               </svg>
             </div>
             <div class="fig-head"><b>快门左侧常驻收藏图标</b><span class="pill-tag">备选方案</span></div>
@@ -986,12 +1016,12 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_tab_front','把收藏从最右侧挪到全部右边')">
               <img src="${P.cu_tab_front}" alt="收藏前置">
               <svg class="anno" viewBox="0 0 540 287">
-                <defs><marker id="arrY" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#ffd60a"/></marker></defs>
-                <text x="18" y="25" fill="#9ea3ad" font-size="13" font-weight="600">原来排在最右边，机身越多越难翻到</text>
-                <rect x="412" y="54" width="88" height="50" rx="25" fill="none" stroke="#ff5a36" stroke-width="3" stroke-dasharray="7 5"/>
-                <path d="M412 88 Q 275 132, 180 188" fill="none" stroke="#ffd60a" stroke-width="3" marker-end="url(#arrY)"/>
-                <text x="18" y="160" fill="#ffd60a" font-size="13" font-weight="600">挪到全部右边，老用户打开就能点到</text>
-                <rect x="118" y="191" width="70" height="44" rx="22" fill="none" stroke="#ffd60a" stroke-width="3"/>
+                <defs><marker id="arrW" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff"/></marker></defs>
+                <text x="18" y="25" fill="rgba(255,255,255,.68)" font-size="12.5" font-weight="550">原来排在最右边，机身越多越难翻到</text>
+                <rect x="412" y="54" width="88" height="50" rx="25" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="2" stroke-dasharray="6 4"/>
+                <path d="M412 88 Q 275 132, 182 186" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.2" marker-end="url(#arrW)" filter="url(#anno-sh)"/>
+                <text x="18" y="160" fill="#ffffff" font-size="12.5" font-weight="620">挪到全部右边，老用户打开就能点到</text>
+                <rect x="118" y="191" width="70" height="44" rx="22" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
               </svg>
             </div>
             <div class="fig-head"><b>把收藏挪到全部右侧</b></div>
@@ -1001,12 +1031,12 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_fav_annotated_base','已收藏机身左上角加小红心')">
               <img src="${P.cu_fav_annotated_base}" alt="卡片爱心外显">
               <svg class="anno" viewBox="0 0 540 287">
-                <circle cx="176" cy="114" r="17" fill="none" stroke="#ffd60a" stroke-width="3"/>
-                <circle cx="408" cy="114" r="17" fill="none" stroke="#ffd60a" stroke-width="3"/>
-                <line x1="189" y1="102" x2="218" y2="85" stroke="#ffd60a" stroke-width="2.2"/>
-                <line x1="395" y1="102" x2="366" y2="85" stroke="#ffd60a" stroke-width="2.2"/>
-                <rect x="210" y="65" width="164" height="28" rx="14" fill="rgba(14,16,20,.92)" stroke="#ffd60a" stroke-width="1.6"/>
-                <text x="292" y="84" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">左上角标出已收藏款</text>
+                <circle cx="176" cy="114" r="16" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                <circle cx="408" cy="114" r="16" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                <line x1="189" y1="102" x2="218" y2="85" stroke="rgba(255,255,255,.85)" stroke-width="1.8"/>
+                <line x1="395" y1="102" x2="366" y2="85" stroke="rgba(255,255,255,.85)" stroke-width="1.8"/>
+                <rect x="210" y="65" width="164" height="28" rx="14" fill="rgba(20,22,26,.88)" stroke="rgba(255,255,255,.78)" stroke-width="1.2"/>
+                <text x="292" y="83.5" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="600">左上角标出已收藏款</text>
               </svg>
             </div>
             <div class="fig-head"><b>卡片左上角加小红心</b></div>
@@ -1016,9 +1046,9 @@ function renderChapter(ch,albumMode){
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio apple-group"><small>开发优先级（P0）</small><p>先上收藏前置、小红心和拍同款，纯前端与本地存储，1 周内就能落地，最直接拉动二次复拍。</p></div>
-        <div class="pm-col apple-group"><small>验证与止损线</small><p>看 7 日复拍率和首周收藏点击率；如果首周收藏使用率低于 15%，开 A/B 测方案二或补最近拍过。</p></div>
-        <div class="pm-col risk apple-group"><small>风险评估</small><p>上浮气泡可能被部分新用户忽略，预留切换开关；另外要做好本地与账号同步，避免换手机丢收藏。</p></div>
+        <div class="pm-col prio"><small>开发优先级（P0）</small><p>先上收藏前置、小红心和拍同款，纯前端与本地存储，1 周内就能落地，最直接拉动二次复拍。</p></div>
+        <div class="pm-col"><small>验证与止损线</small><p>看 7 日复拍率和首周收藏点击率；如果首周收藏使用率低于 15%，开 A/B 测方案二或补最近拍过。</p></div>
+        <div class="pm-col risk"><small>风险评估</small><p>上浮气泡可能被部分新用户忽略，预留切换开关；另外要做好本地与账号同步，避免换手机丢收藏。</p></div>
       </div>`,'下一段：02 拍中辅助拍摄')
     return
   }
@@ -1032,54 +1062,54 @@ function renderChapter(ch,albumMode){
         aiTxt:'风景偏暗',btn1:'提亮',btn2:'三分线',
         zoomCap:'风景场景：三分地平线与山脊交点校准',
         svgInner:`
-          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.38)" stroke-width="1.2"/>
-          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.38)" stroke-width="1.2"/>
-          <line x1="0" y1="105" x2="420" y2="105" stroke="rgba(255,255,255,.78)" stroke-width="1.6"/>
-          <line x1="0" y1="210" x2="420" y2="210" stroke="rgba(255,255,255,.38)" stroke-width="1.2"/>
-          <circle cx="280" cy="105" r="11" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="1.8"/>
-          <circle cx="280" cy="105" r="3" fill="#fff"/>`
+          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.36)" stroke-width="1.1"/>
+          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.36)" stroke-width="1.1"/>
+          <line x1="0" y1="105" x2="420" y2="105" stroke="rgba(255,255,255,.78)" stroke-width="1.5"/>
+          <line x1="0" y1="210" x2="420" y2="210" stroke="rgba(255,255,255,.36)" stroke-width="1.1"/>
+          <circle cx="280" cy="105" r="10.5" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="1.7"/>
+          <circle cx="280" cy="105" r="2.8" fill="#fff"/>`
       },
       {
         key:'sc_portrait',title:'人像：眼睛对齐与头顶留白',
         desc:'眼睛落上三分线附近，头顶留出约 15% 空间，逆光给补光。',
-        zoomTxt:'2X',hintTxt:'眼部落上三分线 · 顶部留白 15%',hintTop:'6%',
+        zoomTxt:'2X',hintTxt:'眼部落上三分线 · 顶部留白 15%',hintTop:'14%',
         aiTxt:'人像逆光',btn1:'补光',btn2:'眼部构图',
         zoomCap:'人像场景：眼睛对齐上三分线，头顶留白约 15%',
         svgInner:`
-          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.32)" stroke-width="1.1"/>
-          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.32)" stroke-width="1.1"/>
-          <line x1="0" y1="105" x2="420" y2="105" stroke="rgba(255,255,255,.78)" stroke-width="1.6"/>
-          <line x1="0" y1="210" x2="420" y2="210" stroke="rgba(255,255,255,.32)" stroke-width="1.1"/>
-          <rect x="178" y="62" width="84" height="90" rx="10" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="1.6" stroke-dasharray="5 4"/>
-          <circle cx="219" cy="105" r="9" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.8"/>
-          <line x1="336" y1="8" x2="336" y2="58" stroke="#64e688" stroke-width="2.2"/>
-          <line x1="328" y1="8" x2="344" y2="8" stroke="#64e688" stroke-width="2"/>
-          <line x1="328" y1="58" x2="344" y2="58" stroke="#64e688" stroke-width="2"/>`
+          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.30)" stroke-width="1.1"/>
+          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.30)" stroke-width="1.1"/>
+          <line x1="0" y1="105" x2="420" y2="105" stroke="rgba(255,255,255,.76)" stroke-width="1.5"/>
+          <line x1="0" y1="210" x2="420" y2="210" stroke="rgba(255,255,255,.30)" stroke-width="1.1"/>
+          <rect x="178" y="62" width="84" height="90" rx="10" fill="none" stroke="rgba(255,255,255,.84)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <circle cx="219" cy="105" r="8.5" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.7"/>
+          <line x1="336" y1="14" x2="336" y2="60" stroke="#64e688" stroke-width="2"/>
+          <line x1="328" y1="14" x2="344" y2="14" stroke="#64e688" stroke-width="1.8"/>
+          <line x1="328" y1="60" x2="344" y2="60" stroke="#64e688" stroke-width="1.8"/>`
       },
       {
         key:'sc_bird',title:'拍鸟与长焦：前方留出飞行空间',
         desc:'主体靠左三分，面向方向留出三分之二空间，提醒高快门防糊。',
-        zoomTxt:'5X',hintTxt:'朝向侧预留 2/3 飞行空间',hintTop:'24%',hintLeft:'67%',
+        zoomTxt:'5X',hintTxt:'朝向侧预留 2/3 飞行空间',hintTop:'25%',hintLeft:'66%',
         aiTxt:'高速抓拍',btn1:'1/2000',btn2:'飞鸟留白',
         zoomCap:'拍鸟长焦场景：主体靠左三分，前方留出三分之二空间',
         svgInner:`
-          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.76)" stroke-width="1.6"/>
-          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.32)" stroke-width="1.1"/>
-          <rect x="28" y="50" width="192" height="214" rx="10" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <line x1="226" y1="145" x2="386" y2="145" stroke="#fff" stroke-width="2.2" stroke-dasharray="7 5"/>
-          <path d="M374 136 L390 145 L374 154" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`
+          <line x1="140" y1="0" x2="140" y2="315" stroke="rgba(255,255,255,.74)" stroke-width="1.5"/>
+          <line x1="280" y1="0" x2="280" y2="315" stroke="rgba(255,255,255,.30)" stroke-width="1.1"/>
+          <rect x="28" y="50" width="192" height="214" rx="10" fill="none" stroke="rgba(255,255,255,.76)" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <line x1="226" y1="145" x2="384" y2="145" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/>
+          <path d="M372 136 L388 145 L372 154" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
       },
       {
         key:'sc_arch',title:'建筑与夜景：中轴对齐防畸变',
         desc:'中轴对准入口，左右柱线尽量保持垂直，减少仰拍歪斜。',
-        zoomTxt:'1X',hintTxt:'中轴对称 · 垂直柱线平行',hintTop:'9%',
+        zoomTxt:'1X',hintTxt:'中轴对称 · 垂直柱线平行',hintTop:'14%',
         aiTxt:'夜景建筑',btn1:'提亮',btn2:'垂直对称',
         zoomCap:'建筑夜景场景：中轴对齐入口，左右柱线保持垂直',
         svgInner:`
-          <line x1="210" y1="18" x2="210" y2="275" stroke="rgba(255,255,255,.88)" stroke-width="1.8" stroke-dasharray="7 5"/>
-          <line x1="158" y1="77" x2="158" y2="238" stroke="#62dcff" stroke-width="2"/>
-          <line x1="262" y1="77" x2="262" y2="238" stroke="#62dcff" stroke-width="2"/>
-          <line x1="36" y1="77" x2="384" y2="77" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>`
+          <line x1="210" y1="22" x2="210" y2="275" stroke="rgba(255,255,255,.86)" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <line x1="158" y1="77" x2="158" y2="238" stroke="#62dcff" stroke-width="1.8"/>
+          <line x1="262" y1="77" x2="262" y2="238" stroke="#62dcff" stroke-width="1.8"/>
+          <line x1="36" y1="77" x2="384" y2="77" stroke="rgba(255,255,255,.52)" stroke-width="1.2"/>`
       }
     ]
 
@@ -1120,32 +1150,32 @@ function renderChapter(ch,albumMode){
         <div class="anno-wrap light" onclick="zoom('comp_assist','三类产品对比：1 DJI Mimo 分步运镜卡片，2 美图与醒图姿势轮廓，3 Apple 原生静态网格')">
           <img src="${P.comp_assist}" alt="DJI、美图与醒图、Apple 原生拍摄引导三屏对比">
           <svg class="anno" viewBox="0 0 960 540">
-            <rect x="128" y="132" width="182" height="50" rx="10" fill="none" stroke="#dc3d26" stroke-width="3" stroke-dasharray="8 5"/>
-            <circle cx="312" cy="132" r="15" fill="#dc3d26"/><text x="312" y="138" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+            <rect x="128" y="132" width="182" height="50" rx="10" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.2" filter="url(#anno-sh)"/>
+            ${kPin(312,132,'1','#1d1d1f',13.5)}
 
-            <rect x="442" y="130" width="76" height="28" rx="14" fill="none" stroke="#dc3d26" stroke-width="2.6"/>
-            <rect x="415" y="170" width="132" height="218" rx="12" fill="none" stroke="#dc3d26" stroke-width="2.6" stroke-dasharray="8 5"/>
-            <circle cx="546" cy="170" r="15" fill="#dc3d26"/><text x="546" y="176" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+            <rect x="442" y="130" width="76" height="28" rx="14" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" filter="url(#anno-sh)"/>
+            <rect x="415" y="170" width="132" height="218" rx="12" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+            ${kPin(546,170,'2','#1d1d1f',13.5)}
 
-            <rect x="692" y="242" width="96" height="28" rx="8" fill="none" stroke="#124d40" stroke-width="3"/>
-            <circle cx="792" cy="242" r="15" fill="#124d40"/><text x="792" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+            <rect x="692" y="242" width="96" height="28" rx="8" fill="none" stroke="#34c759" stroke-width="2.2" filter="url(#anno-sh)"/>
+            ${kPin(792,242,'3','#124d40',13.5)}
 
-            <text x="219" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">DJI Mimo（分步运镜）</text>
-            <text x="479" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">美图与醒图（姿势轮廓）</text>
-            <text x="739" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">Apple 原生（静态网格）</text>
+            <text x="219" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">DJI Mimo（分步运镜）</text>
+            <text x="479" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">美图与醒图（姿势轮廓）</text>
+            <text x="739" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">Apple 原生（静态网格）</text>
           </svg>
         </div>
         <div class="comp-notes">
-          <div class="cn-col apple-group">
+          <div class="cn-col">
             <b><i class="cn-pin">1</i>DJI Mimo / Insta360</b>
             <p>分步卡片适合云台拍脚本视频，但占屏太重，平时随手拍容易被打断。</p>
           </div>
-          <div class="cn-col apple-group">
+          <div class="cn-col">
             <b><i class="cn-pin">2</i>美图秀秀 / 醒图</b>
             <p>人像摆拍照轮廓对齐很省事，换到风景、扫街或建筑时盖一层人影反而碍眼。</p>
           </div>
-          <div class="cn-col apple-group">
-            <b><i class="cn-pin" style="background:var(--brand)">3</i>Apple 原生相机</b>
+          <div class="cn-col">
+            <b><i class="cn-pin brand">3</i>Apple 原生相机</b>
             <p>足够干净，老手舒服，但新手拍暗或地平线歪了时完全不提醒。</p>
           </div>
         </div>
@@ -1168,8 +1198,8 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_ai_old_dual','改版前：顶部红橙条挡住天空，下面又多一条带黄点的提示')">
               <img src="${P.cu_ai_old_dual}" alt="改版前上下双弹窗">
               <svg class="anno" viewBox="0 0 411 567">
-                <rect x="88" y="34" width="235" height="52" rx="26" fill="none" stroke="#ff5a36" stroke-width="3.5" stroke-dasharray="9 6"/>
-                <rect x="28" y="497" width="172" height="34" rx="17" fill="none" stroke="#ff5a36" stroke-width="3.5" stroke-dasharray="9 6"/>
+                <rect x="88" y="34" width="235" height="52" rx="26" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+                <rect x="28" y="497" width="172" height="34" rx="17" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
               </svg>
             </div>
             <div class="fig-head"><b>改版前：上下同时弹窗</b><span class="pill-tag">已放弃</span></div>
@@ -1179,10 +1209,10 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_ai_new_bottom','改版后：参考线旁 3 秒轻提示 + 左下角透明毛玻璃气泡')">
               <img src="${P.cu_ai_new_bottom}" alt="改版后左下角透明气泡">
               <svg class="anno" viewBox="0 0 440 606">
-                <rect x="148" y="154" width="144" height="36" rx="18" fill="none" stroke="#ffd60a" stroke-width="3"/>
-                <circle cx="300" cy="154" r="13" fill="#dc3d26"/><text x="300" y="159" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
-                <rect x="21" y="517" width="222" height="48" rx="24" fill="none" stroke="#ffd60a" stroke-width="3.5"/>
-                <circle cx="250" cy="517" r="13" fill="#dc3d26"/><text x="250" y="522" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2</text>
+                <rect x="148" y="154" width="144" height="36" rx="18" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                ${kPin(298,154,'1','#124d40',12)}
+                <rect x="21" y="517" width="222" height="48" rx="24" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                ${kPin(248,517,'2','#124d40',12)}
               </svg>
             </div>
             <div class="fig-head"><b>改版后：合并到左下角透明气泡</b><span class="pill-tag">当前方案</span></div>
@@ -1196,9 +1226,9 @@ function renderChapter(ch,albumMode){
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio apple-group"><small>开发优先级（P1 / P2）</small><p>一期先用简单亮度规则上暗部提亮和 48MP 提醒；二期再接 App 内置本地 AI（端侧 AI）做四场景构图识别。</p></div>
-        <div class="pm-col apple-group"><small>验证与止损线</small><p>看提示点击采纳率和点了提亮又点叉取消的比例；撤销率超过 30% 说明偏亮或误触发多，立刻调低触发灵敏度。</p></div>
-        <div class="pm-col risk apple-group"><small>风险评估</small><p>内置 AI 模型会带来安装包变大、手机发热和取景掉帧风险，必须先在主流机型灰度，并在设置里留总开关。</p></div>
+        <div class="pm-col prio"><small>开发优先级（P1 / P2）</small><p>一期先用简单亮度规则上暗部提亮和 48MP 提醒；二期再接 App 内置本地 AI（端侧 AI）做四场景构图识别。</p></div>
+        <div class="pm-col"><small>验证与止损线</small><p>看提示点击采纳率和点了提亮又点叉取消的比例；撤销率超过 30% 说明偏亮或误触发多，立刻调低触发灵敏度。</p></div>
+        <div class="pm-col risk"><small>风险评估</small><p>内置 AI 模型会带来安装包变大、手机发热和取景掉帧风险，必须先在主流机型灰度，并在设置里留总开关。</p></div>
       </div>`,'下一段：03 拍后相册与回顾')
     return
   }
@@ -1242,34 +1272,34 @@ function renderChapter(ch,albumMode){
       <div class="anno-wrap light" onclick="zoom('comp_album','三款相册对比：1 Apple 年月全部，2 Apple 精选集，3 Google 右侧年份快滑，4 Lightroom 机身日历筛')">
         <img src="${P.comp_album}" alt="Apple Photos、Google Photos、Lightroom Mobile 三屏对比">
         <svg class="anno" viewBox="0 0 960 540">
-          <rect x="168" y="299" width="110" height="27" rx="13" fill="none" stroke="#dc3d26" stroke-width="2.8"/>
-          <circle cx="284" cy="300" r="14" fill="#dc3d26"/><text x="284" y="305" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
+          <rect x="168" y="299" width="110" height="27" rx="13" fill="none" stroke="#1d1d1f" stroke-width="2.2" filter="url(#anno-sh)"/>
+          ${kPin(284,300,'1','#1d1d1f',13)}
 
-          <rect x="132" y="340" width="182" height="94" rx="10" fill="none" stroke="#124d40" stroke-width="2.8" stroke-dasharray="7 5"/>
-          <circle cx="316" cy="342" r="14" fill="#124d40"/><text x="316" y="347" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
+          <rect x="132" y="340" width="182" height="94" rx="10" fill="none" stroke="#124d40" stroke-width="2.2" stroke-dasharray="6 4"/>
+          ${kPin(316,342,'2','#124d40',13)}
 
-          <line x1="562" y1="154" x2="562" y2="412" stroke="#dc3d26" stroke-width="2" stroke-dasharray="5 4"/>
-          <rect x="546" y="318" width="32" height="22" rx="11" fill="none" stroke="#dc3d26" stroke-width="2.8"/>
-          <circle cx="576" cy="302" r="14" fill="#dc3d26"/><text x="576" y="307" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
+          <line x1="562" y1="154" x2="562" y2="412" stroke="rgba(29,29,31,.55)" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <rect x="546" y="318" width="32" height="22" rx="11" fill="none" stroke="#1d1d1f" stroke-width="2.2"/>
+          ${kPin(576,302,'3','#1d1d1f',13)}
 
-          <rect x="646" y="118" width="182" height="28" rx="8" fill="none" stroke="#ffd60a" stroke-width="2.8"/>
-          <circle cx="830" cy="120" r="14" fill="#dc3d26"/><text x="830" y="125" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">4</text>
+          <rect x="646" y="118" width="182" height="28" rx="8" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.2" filter="url(#anno-sh)"/>
+          ${kPin(830,120,'4','#1d1d1f',13)}
 
-          <text x="222" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">Apple Photos（年月全部与精选集）</text>
-          <text x="479" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">Google Photos（侧边快滑）</text>
-          <text x="736" y="518" text-anchor="middle" fill="#2c302e" font-size="14" font-weight="700">Lightroom（按机身与日期筛）</text>
+          <text x="222" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">Apple Photos（年月全部与精选集）</text>
+          <text x="479" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">Google Photos（侧边快滑）</text>
+          <text x="736" y="518" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="650">Lightroom（按机身与日期筛）</text>
         </svg>
       </div>
       <div class="comp-notes">
-        <div class="cn-col apple-group">
-          <b><i class="cn-pin">1</i><i class="cn-pin" style="background:var(--brand)">2</i>Apple Photos（主要参考）</b>
+        <div class="cn-col">
+          <b><i class="cn-pin">1</i><i class="cn-pin brand">2</i>Apple Photos（主要参考）</b>
           <p>年、月、全部三档不管照片多少都能用；下面单独放精选集拿来回看回忆。</p>
         </div>
-        <div class="cn-col apple-group">
+        <div class="cn-col">
           <b><i class="cn-pin">3</i>Google Photos（没有照搬）</b>
           <p>右侧快滑条翻几万张老图很快，但没有相机风格维度，不太贴合胶片相机。</p>
         </div>
-        <div class="cn-col apple-group">
+        <div class="cn-col">
           <b><i class="cn-pin">4</i>Lightroom（参考筛片）</b>
           <p>顶部直接按相机设备和日期筛片很准，彩焦把它换成直观的虚拟机身外观。</p>
         </div>
@@ -1292,16 +1322,16 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_route_home_idle','平时状态下点左下角缩略图，直接进相册列表')">
               <img src="${P.cu_route_home_idle}" alt="常规首页底部">
               <svg class="anno" viewBox="0 0 440 360">
-                <circle cx="48" cy="272" r="29" fill="none" stroke="#ffd60a" stroke-width="4" stroke-dasharray="8 6"/>
-                <circle cx="80" cy="242" r="14" fill="#dc3d26"/><text x="80" y="247" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
+                <circle cx="48" cy="272" r="29" fill="none" stroke="#ffffff" stroke-width="2.4" filter="url(#anno-sh)"/>
+                ${kPin(80,242,'1','#1d1d1f',13)}
               </svg>
             </div>
             <div class="route-arrow">${ICO_ARROW}</div>
             <div class="anno-wrap" onclick="zoom('cu_route_grid','直接呈现相册网格列表与顶部机身、时间筛选')">
               <img src="${P.cu_route_grid}" alt="相册网格集合">
               <svg class="anno" viewBox="0 0 440 360">
-                <rect x="14" y="196" width="412" height="152" rx="10" fill="none" stroke="#ffd60a" stroke-width="3.5" stroke-dasharray="9 6"/>
-                <circle cx="406" cy="198" r="14" fill="#dc3d26"/><text x="406" y="203" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
+                <rect x="14" y="196" width="412" height="152" rx="10" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+                ${kPin(406,198,'2','#1d1d1f',13)}
               </svg>
             </div>
           </div>
@@ -1317,20 +1347,20 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_route_home_shot','刚拍完照片或视频后，左下角外圈会亮起白环，点击直进刚拍成片')">
               <img src="${P.cu_route_home_shot}" alt="刚拍完首页底部">
               <svg class="anno" viewBox="0 0 440 360">
-                <circle cx="220" cy="272" r="42" fill="none" stroke="#ff5a36" stroke-width="3.5" stroke-dasharray="8 6"/>
-                <circle cx="258" cy="234" r="14" fill="#dc3d26"/><text x="258" y="239" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
-                <circle cx="48" cy="272" r="30" fill="none" stroke="#ffd60a" stroke-width="4"/>
-                <circle cx="80" cy="242" r="14" fill="#dc3d26"/><text x="80" y="247" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
+                <circle cx="220" cy="272" r="42" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+                ${kPin(258,234,'1','#124d40',13)}
+                <circle cx="48" cy="272" r="30" fill="none" stroke="#ffffff" stroke-width="2.4" filter="url(#anno-sh)"/>
+                ${kPin(80,242,'2','#124d40',13)}
               </svg>
             </div>
             <div class="route-arrow">${ICO_ARROW}</div>
             <div class="anno-wrap" onclick="zoom('cu_route_detail','成片详情页：点左上角相册退回列表，左下角相机和拍同款随时回去接着拍')">
               <img src="${P.cu_route_detail}" alt="成片验片详情">
               <svg class="anno" viewBox="0 0 440 360">
-                <rect x="16" y="12" width="76" height="36" rx="10" fill="none" stroke="#ffd60a" stroke-width="3.5"/>
-                <circle cx="104" cy="30" r="14" fill="#dc3d26"/><text x="104" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
-                <circle cx="49" cy="318" r="30" fill="none" stroke="#4cd964" stroke-width="3.5"/>
-                <rect x="116" y="288" width="96" height="58" rx="29" fill="none" stroke="#4cd964" stroke-width="3.5"/>
+                <rect x="16" y="12" width="76" height="36" rx="10" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                ${kPin(104,30,'3','#124d40',13)}
+                <circle cx="49" cy="318" r="30" fill="none" stroke="#34c759" stroke-width="2.2" filter="url(#anno-sh)"/>
+                <rect x="116" y="288" width="96" height="58" rx="29" fill="none" stroke="#34c759" stroke-width="2.2" filter="url(#anno-sh)"/>
               </svg>
             </div>
           </div>
@@ -1352,12 +1382,12 @@ function renderChapter(ch,albumMode){
         <div class="anno-wrap" onclick="zoom('cu_album_a_new','相册标注：1 顶部机身筛选条，2 全部、按月、按年与日历定位，3 缩略图左下角相机名字')">
           <img src="${P.cu_album_a_new}" alt="相册交互标注">
           <svg class="anno" viewBox="0 0 540 624">
-            <rect x="18" y="76" width="504" height="58" rx="16" fill="none" stroke="#dc3d26" stroke-width="3.5" stroke-dasharray="9 6"/>
-            <circle cx="512" cy="76" r="16" fill="#dc3d26"/><text x="512" y="82" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">1</text>
-            <rect x="18" y="141" width="504" height="46" rx="14" fill="none" stroke="#ffd60a" stroke-width="3.5" stroke-dasharray="9 6"/>
-            <circle cx="512" cy="141" r="16" fill="#dc3d26"/><text x="512" y="147" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">2</text>
-            <rect x="24" y="366" width="60" height="34" rx="9" fill="none" stroke="#4cd964" stroke-width="3.5"/>
-            <circle cx="96" cy="383" r="16" fill="#dc3d26"/><text x="96" y="389" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">3</text>
+            <rect x="18" y="76" width="504" height="58" rx="16" fill="none" stroke="rgba(255,255,255,.90)" stroke-width="2.2" filter="url(#anno-sh)"/>
+            ${kPin(510,76,'1','#1d1d1f',14)}
+            <rect x="18" y="141" width="504" height="46" rx="14" fill="none" stroke="rgba(255,255,255,.80)" stroke-width="2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+            ${kPin(510,141,'2','#1d1d1f',14)}
+            <rect x="24" y="366" width="60" height="34" rx="9" fill="none" stroke="#34c759" stroke-width="2.2" filter="url(#anno-sh)"/>
+            ${kPin(96,383,'3','#124d40',14)}
           </svg>
         </div>
         <div class="callouts">
@@ -1376,7 +1406,7 @@ function renderChapter(ch,albumMode){
             </div>
           </div>
           <div class="co-item">
-            <span class="co-num">3</span>
+            <span class="co-num brand">3</span>
             <div>
               <b>缩略图左下角标上相机名字</b>
               <p>原版网格不写机型，过两天自己都分不清，标出来后一眼认出色彩出处。</p>
@@ -1395,8 +1425,8 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_album_month','按月多选：整月卡片白框高亮，右下角出现白色勾选圆圈')">
               <img src="${P.cu_album_month}" alt="按月多选">
               <svg class="anno" viewBox="0 0 540 430">
-                <circle cx="488" cy="284" r="24" fill="none" stroke="#ffd60a" stroke-width="3.5" stroke-dasharray="7 5"/>
-                <circle cx="488" cy="252" r="13" fill="#dc3d26"/><text x="488" y="257" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
+                <circle cx="488" cy="284" r="24" fill="none" stroke="#ffffff" stroke-width="2.2" filter="url(#anno-sh)"/>
+                ${kPin(488,252,'1','#124d40',12)}
               </svg>
             </div>
             <div class="fig-head"><b>按月整月勾选</b><button class="sync-link" onclick="syncGran('month')"><span>左屏切换</span>${ICO_CHEV}</button></div>
@@ -1407,11 +1437,11 @@ function renderChapter(ch,albumMode){
             <div class="anno-wrap" onclick="zoom('cu_album_year','按年多选：展开查看平滑往左挪，给右下圆圈留出位置')">
               <img src="${P.cu_album_year}" alt="按年多选动效">
               <svg class="anno" viewBox="0 0 540 430">
-                <defs><marker id="arrL" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#ffd60a"/></marker></defs>
-                <path d="M452 222 L374 222" fill="none" stroke="#ffd60a" stroke-width="3" marker-end="url(#arrL)"/>
-                <text x="413" y="212" text-anchor="middle" fill="#ffd60a" font-size="13" font-weight="700">左移让位</text>
-                <rect x="348" y="244" width="110" height="42" rx="21" fill="none" stroke="#ffd60a" stroke-width="3" stroke-dasharray="7 5"/>
-                <circle cx="482" cy="265" r="23" fill="none" stroke="#4cd964" stroke-width="3.5"/>
+                <defs><marker id="arrL" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff"/></marker></defs>
+                <path d="M452 222 L376 222" fill="none" stroke="#ffffff" stroke-width="2.2" marker-end="url(#arrL)" filter="url(#anno-sh)"/>
+                <text x="413" y="211" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="650">左移让位</text>
+                <rect x="348" y="244" width="110" height="42" rx="21" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-dasharray="6 4" filter="url(#anno-sh)"/>
+                <circle cx="482" cy="265" r="22" fill="none" stroke="#34c759" stroke-width="2.2" filter="url(#anno-sh)"/>
               </svg>
             </div>
             <div class="fig-head"><b>按年展开查看左移让位</b><button class="sync-link" onclick="syncGran('year')"><span>左屏切换</span>${ICO_CHEV}</button></div>
@@ -1426,18 +1456,18 @@ function renderChapter(ch,albumMode){
             <img src="${P.cu_album_b_new}" alt="胶卷集作品回顾页">
           </div>
           <div class="callouts">
-            <div class="co-item"><span class="co-num" style="background:var(--brand)">A</span><div><b>收藏相机胶卷</b><p>标过心的相机聚成大封面，左上标真实外观和型号，卡片里直接拍同款。</p></div></div>
-            <div class="co-item"><span class="co-num" style="background:var(--brand)">B</span><div><b>精选类型与回忆</b><p>旅拍、人像、自拍、实况、视频和黑白自动归拢，不用自己建相册。</p></div></div>
-            <div class="co-item"><span class="co-num" style="background:var(--brand)">C</span><div><b>全部机型归档</b><p>按最近或频次沉淀所有用过的机身，慢慢攒出自己的胶片作品集。</p></div></div>
+            <div class="co-item"><span class="co-num brand">A</span><div><b>收藏相机胶卷</b><p>标过心的相机聚成大封面，左上标真实外观和型号，卡片里直接拍同款。</p></div></div>
+            <div class="co-item"><span class="co-num brand">B</span><div><b>精选类型与回忆</b><p>旅拍、人像、自拍、实况、视频和黑白自动归拢，不用自己建相册。</p></div></div>
+            <div class="co-item"><span class="co-num brand">C</span><div><b>全部机型归档</b><p>按最近或频次沉淀所有用过的机身，慢慢攒出自己的胶片作品集。</p></div></div>
           </div>
         </div>
       </div>
     </section>
 
     <div class="pm-trio">
-      <div class="pm-col prio apple-group"><small>开发优先级（P0 / P1）</small><p>一期先上左下角双路径入口和全部/按月/按年通用时间轴（P0）；二期再补胶卷集和按月按年多选（P1）。</p></div>
-      <div class="pm-col apple-group"><small>验证与止损线</small><p>看相册与胶卷集访问占比和详情分享率；胶卷集 30 天访问占比低于 15% 时，就收回到相册页里的精选入口。</p></div>
-      <div class="pm-col risk apple-group"><small>风险评估</small><p>顶栏并列双视图有理解成本，拍后入口分流也可能让习惯原相机的老用户困惑；紧盯秒退率，异常时提供设置项切回。</p></div>
+      <div class="pm-col prio"><small>开发优先级（P0 / P1）</small><p>一期先上左下角双路径入口和全部/按月/按年通用时间轴（P0）；二期再补胶卷集和按月按年多选（P1）。</p></div>
+      <div class="pm-col"><small>验证与止损线</small><p>看相册与胶卷集访问占比和详情分享率；胶卷集 30 天访问占比低于 15% 时，就收回到相册页里的精选入口。</p></div>
+      <div class="pm-col risk"><small>风险评估</small><p>顶栏并列双视图有理解成本，拍后入口分流也可能让习惯原相机的老用户困惑；紧盯秒退率，异常时提供设置项切回。</p></div>
     </div>`,'回到 00 总览')
 }
 
