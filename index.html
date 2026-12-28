@@ -1,57 +1,34 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>彩焦相机迭代方案</title><style>/* ==========================================================================
-   ReefColor PM Showcase — Pure White Canvas + True Apple Liquid Glass
-   Optical Architecture:
-   - Canvas-baked SDF bevel refraction (<feDisplacementMap>) on floating glass
-     controls & clear photo badges (ported from bilalgursen/liquid-glass)
-   - Multi-layer Light Fresnel specular rim + chromatic edge dispersion +
-     pointer-tracking caustic sheen (Apple HIG Materials + glass-refraction)
-   - Sliding spring GlassTabs lens & two-layer hierarchy restraint on #ffffff
+   ReefColor Showcase — Strict Apple HIG Design System (See DESIGN.md)
+   Layer 1 (Content): Pure #ffffff + Standard Apple Grouped Surface #f5f5f7
+                      Zero card drop-shadows, zero glass clutter, 4/8pt grid.
+   Layer 2 (Chrome):  True 7-Layer Apple Liquid Glass ONLY on floating nav,
+                      sliding convex lens, clear photo pills & primary controls.
    ========================================================================== */
 *{box-sizing:border-box}
 :root{
-  --ink:#111315;
-  --ink-2:#4b524f;
-  --ink-3:#828985;
+  /* Apple Semantic Light Palette */
   --bg:#ffffff;
-  --subtle:#f3f5f8;
-  --line:rgba(15,23,42,.08);
-  --line-strong:rgba(15,23,42,.14);
+  --surface:#f5f5f7;
+  --surface-hover:#ebebf0;
+  --ink:#1d1d1f;
+  --ink-2:rgba(60,60,67,.74);
+  --ink-3:rgba(60,60,67,.58);
+  --sep:rgba(60,60,67,.11);
+  --sep-strong:rgba(60,60,67,.18);
   --brand:#124d40;
-  --brand-soft:#eaf3ef;
+  --brand-soft:rgba(18,77,64,.09);
   --mark:#dc3d26;
 
-  /* Apple Spring & Motion Curves */
-  --ease-apple:cubic-bezier(.32,.72,0,1);
-  --ease-spring:cubic-bezier(.34,1.38,.64,1);
+  /* Strict 4/8pt Spacing Tokens */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;
 
-  /* Light Liquid Glass Surface Tokens (Optimized for Pure #ffffff Canvas) */
-  --lg-card-bg:linear-gradient(158deg,rgba(255,255,255,.94) 0%,rgba(242,246,252,.78) 54%,rgba(249,251,255,.90) 100%);
-  --lg-bar-bg:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(245,248,253,.66) 100%);
-  --lg-pill-bg:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(238,242,249,.82) 100%);
-  --lg-shadow-card:
-    0 12px 30px -8px rgba(15,23,42,.085),
-    0 3px 8px -2px rgba(15,23,42,.045),
-    0 0 0 .5px rgba(15,23,42,.075),
-    inset 0 1.5px 0 rgba(255,255,255,1),
-    inset 0 -1px 0 rgba(15,23,42,.045);
-  --lg-shadow-card-hover:
-    0 18px 38px -8px rgba(15,23,42,.12),
-    0 5px 12px -2px rgba(15,23,42,.06),
-    0 0 0 .5px rgba(15,23,42,.11),
-    inset 0 1.5px 0 rgba(255,255,255,1),
-    inset 0 -1px 0 rgba(15,23,42,.06);
-  --lg-shadow-bar:
-    0 14px 36px -10px rgba(15,23,42,.12),
-    0 3px 10px -2px rgba(15,23,42,.05),
-    0 0 0 .5px rgba(15,23,42,.085),
-    inset 0 1.5px 0 rgba(255,255,255,.98),
-    inset 0 -1px 0 rgba(15,23,42,.055);
-  --lg-shadow-pill:
-    0 4px 14px -3px rgba(15,23,42,.09),
-    0 1px 3px rgba(15,23,42,.05),
-    0 0 0 .5px rgba(15,23,42,.08),
-    inset 0 1.5px 0 rgba(255,255,255,1),
-    inset 0 -1px 0 rgba(15,23,42,.06);
+  /* Continuous Corner Tokens */
+  --r-sm:12px;--r-md:16px;--r-lg:20px;--r-bar:28px;--r-pill:999px;
+
+  /* Apple Motion Curves */
+  --ease-apple:cubic-bezier(.32,.72,0,1);
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);
 }
 
 .lg-svg-defs{position:fixed;width:0;height:0;pointer-events:none;overflow:hidden}
@@ -59,7 +36,7 @@
 html,body{
   height:100%;margin:0;overflow:hidden;
   color:var(--ink);background:var(--bg);
-  font:14px/1.66 -apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Display",sans-serif;
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif;
   -webkit-font-smoothing:antialiased;
   font-variant-numeric:tabular-nums;
 }
@@ -72,383 +49,399 @@ iframe{width:100%;height:100%;border:0;display:block}
   height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;background:var(--bg);
 }
-article{min-height:100%;display:flex;flex-direction:column;padding:0 4vw 42px;max-width:936px}
-button{font:inherit;cursor:pointer;background:none;color:inherit;border:none}
+article{min-height:100%;display:flex;flex-direction:column;padding:0 4vw var(--s-10);max-width:928px}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;padding:0}
+.sf-ico{width:14px;height:14px;flex:none;display:inline-block;vertical-align:-2px}
 
 /* ==========================================================================
-   Shared Liquid Glass Surface Primitives (Fresnel Rim + Pointer Caustics)
+   LAYER 2 — TRUE 7-LAYER APPLE LIQUID GLASS (Floating Chrome ONLY)
+   1. Backdrop  2. Continuous Shape  3. Translucent Tint  4. SDF Refraction
+   5. Specular Dome & Pointer Light  6. RGB Chromatic Dispersion  7. Contact Shadow
    ========================================================================== */
-.lg-surface{
+.lg-glass{
   position:relative;
   isolation:isolate;
-  --mx:28%;
-  --my:0%;
-  --ang:135deg;
-  --glow-op:0;
+  --mx:26%;--my:0%;--ang:132deg;--glow:0;
 }
-/* Layer 1: Fresnel Specular Rim + Subtle Prismatic Chromatic Edge */
-.lg-surface::before{
+/* Layer 5 + Layer 6: Specular Rim + Subtle Coral/Cyan/Violet Chromatic Edge Dispersion */
+.lg-glass::before{
   content:"";
-  position:absolute;inset:0;border-radius:inherit;padding:1.25px;
+  position:absolute;inset:0;border-radius:inherit;padding:1.5px;
   background:linear-gradient(
     var(--ang),
     rgba(255,255,255,1) 0%,
-    rgba(198,228,255,.78) 18%,
-    rgba(255,255,255,.32) 44%,
-    rgba(220,210,255,.46) 76%,
-    rgba(255,255,255,.92) 100%
+    rgba(255,176,138,.48) 14%,
+    rgba(255,255,255,.88) 32%,
+    rgba(255,255,255,.22) 54%,
+    rgba(130,210,255,.54) 76%,
+    rgba(206,158,255,.46) 90%,
+    rgba(255,255,255,.96) 100%
   );
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;
   mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   mask-composite:exclude;
-  pointer-events:none;z-index:3;
+  pointer-events:none;z-index:4;
 }
-/* Layer 2: Wet Meniscus Overhead Gloss + Pointer-Tracking Specular Spot */
-.lg-surface::after{
+/* Layer 5: Overhead Meniscus Reflection + Pointer-Tracking Caustic Sheen */
+.lg-glass::after{
   content:"";
   position:absolute;inset:0;border-radius:inherit;
   background:
-    radial-gradient(240px circle at var(--mx) var(--my), rgba(255,255,255,.95) 0%, rgba(202,230,255,.32) 38%, transparent 70%),
-    linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.14) 36%, transparent 60%);
+    radial-gradient(220px circle at var(--mx) var(--my), rgba(255,255,255,.88) 0%, rgba(212,235,255,.22) 38%, transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.68) 0%, rgba(255,255,255,.10) 36%, transparent 56%, rgba(180,206,238,.12) 100%);
   box-shadow:
-    inset 1.2px 0 0 rgba(88,194,255,.15),
-    inset -1.2px 0 0 rgba(196,138,255,.12),
-    inset 0 -1px 0 rgba(56,204,166,.10);
-  opacity:calc(.76 + var(--glow-op) * .24);
+    inset 0 2px 1.5px rgba(255,255,255,.96),
+    inset 0 -2px 4px rgba(15,23,42,.08),
+    inset 1.5px 0 2px rgba(255,152,112,.14),
+    inset -1.5px 0 2px rgba(108,198,255,.18);
+  opacity:calc(.82 + var(--glow) * .18);
   pointer-events:none;z-index:-1;
-  transition:opacity .22s ease;
+  transition:opacity .24s ease;
 }
-.lg-surface:hover{--glow-op:1}
+.lg-glass:hover{--glow:1}
 
-/* ==========================================================================
-   Floating Liquid Glass Sticky Top Island (Apple HIG Scroll Edge Effect)
-   ========================================================================== */
+/* Floating Sticky Navigation Island + Apple Scroll Edge Effect */
 .top-sticky{
   position:sticky;top:0;z-index:30;
-  padding:14px 0 8px;margin-bottom:20px;
-  /* Pure white crown strictly above the floating island; fully clear behind the glass bar for live refraction */
-  background:linear-gradient(180deg,#ffffff 0%,#ffffff 16px,rgba(255,255,255,.72) 26px,rgba(255,255,255,0) 46px);
+  padding:var(--s-4) 0 var(--s-2);
+  margin-bottom:var(--s-6);
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 22px,rgba(255,255,255,.86) 34px,rgba(255,255,255,0) 62px);
 }
 .top-glass-bar{
-  border-radius:24px;
-  padding:12px 14px 10px;
-  background:var(--lg-bar-bg);
-  backdrop-filter:blur(22px) saturate(185%);
-  -webkit-backdrop-filter:blur(22px) saturate(185%);
-  box-shadow:var(--lg-shadow-bar);
-  display:flex;flex-direction:column;gap:10px;
+  border-radius:var(--r-bar);
+  padding:var(--s-3) var(--s-3) var(--s-2);
+  background:linear-gradient(180deg,rgba(255,255,255,.70) 0%,rgba(242,246,252,.56) 100%);
+  backdrop-filter:blur(26px) saturate(185%);
+  -webkit-backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:
+    0 18px 44px -12px rgba(15,23,42,.15),
+    0 4px 12px -2px rgba(15,23,42,.06),
+    0 0 0 .5px rgba(15,23,42,.08);
+  display:flex;flex-direction:column;gap:var(--s-2);
 }
-/* Progressive Enhancement: Live SVG Optical Edge Refraction in Chromium */
-@supports (backdrop-filter: url(#lg-refract-bar)) {
+@supports (backdrop-filter: url(#lg-prism-bar)) {
   .top-glass-bar{
-    backdrop-filter:url(#lg-refract-bar) blur(16px) saturate(175%) brightness(1.03);
+    backdrop-filter:url(#lg-prism-bar) blur(14px) saturate(180%) brightness(1.03);
   }
 }
 
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
-.brand{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.brand b{font-size:15.5px;font-weight:740;letter-spacing:-.25px;color:var(--ink)}
-.brand span{font-size:12px;font-weight:450;color:var(--ink-3)}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:0 var(--s-2)}
+.brand{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap}
+.brand b{font-size:15px;font-weight:700;letter-spacing:-.018em;color:var(--ink)}
+.brand span{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:.008em}
 
-/* Liquid Glass Pill Button */
-.lg-btn,.sync-link{
-  background:var(--lg-pill-bg);
-  backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);
-  box-shadow:var(--lg-shadow-pill);
-  border-radius:999px;
-  transition:transform .28s var(--ease-spring),box-shadow .22s ease,background .22s ease;
+/* Floating Glass Pill Button (Header Reset) */
+.lg-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);
+  font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.84) 0%,rgba(235,240,248,.70) 100%);
+  backdrop-filter:blur(16px) saturate(175%);-webkit-backdrop-filter:blur(16px) saturate(175%);
+  box-shadow:0 5px 14px -3px rgba(15,23,42,.11),0 1px 3px rgba(15,23,42,.06),0 0 0 .5px rgba(15,23,42,.08);
+  transition:transform .28s var(--ease-spring),box-shadow .22s ease;
 }
-.lg-btn:hover,.sync-link:hover{
-  transform:translateY(-1px);
-  box-shadow:0 8px 20px -4px rgba(15,23,42,.13),0 2px 5px rgba(15,23,42,.06),0 0 0 .5px rgba(15,23,42,.12),inset 0 1.5px 0 #fff;
-}
-.lg-btn:active,.sync-link:active{transform:scale(.96)}
+.lg-pill:hover{transform:translateY(-1px);box-shadow:0 8px 20px -4px rgba(15,23,42,.15),0 2px 5px rgba(15,23,42,.07),0 0 0 .5px rgba(15,23,42,.12)}
+.lg-pill:active{transform:scale(.95)}
 
-.reset{font-size:12px;font-weight:580;color:var(--ink-2);padding:5px 13px;white-space:nowrap}
-
-/* ==========================================================================
-   True GlassTabs — Segmented Liquid Glass Nav with Sliding Optical Lens
-   ========================================================================== */
+/* Apple iOS 26 Floating GlassTabs (Pillowy Convex Sliding Lens) */
 nav.lg-tabs{
   position:relative;isolation:isolate;
   display:flex;align-items:center;gap:4px;
-  padding:4px;border-radius:999px;
-  background:rgba(15,23,42,.052);
-  box-shadow:inset 0 1px 2.5px rgba(15,23,42,.08),inset 0 -1px 0 rgba(255,255,255,.78);
+  padding:4px;border-radius:var(--r-pill);
+  background:rgba(15,23,42,.058);
+  box-shadow:inset 0 1.5px 3px rgba(15,23,42,.09),inset 0 -1px 0 rgba(255,255,255,.85);
   overflow-x:auto;scrollbar-width:none;
 }
 .lg-lens{
-  position:absolute;top:4px;bottom:4px;left:0;width:0;
-  border-radius:999px;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(244,248,254,.92) 55%,rgba(255,255,255,.96) 100%);
+  position:absolute;top:3px;bottom:3px;left:0;width:0;
+  border-radius:var(--r-pill);pointer-events:none;z-index:1;
+  /* Pillowy convex crystal cushion modeled directly on iOS 26 active tab lens */
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(255,255,255,1) 0%, rgba(246,250,255,.92) 52%, rgba(226,235,246,.88) 100%);
   box-shadow:
-    0 5px 14px -3px rgba(15,23,42,.14),
-    0 1.5px 3px rgba(15,23,42,.07),
-    0 0 0 .5px rgba(15,23,42,.06),
-    inset 0 1.5px 0 rgba(255,255,255,1),
-    inset 0 -1.5px 2px rgba(18,77,64,.06),
-    inset 1px 0 0 rgba(95,198,255,.16),
-    inset -1px 0 0 rgba(196,138,255,.14);
-  transition:
-    transform .42s var(--ease-apple),
-    width .42s var(--ease-apple),
-    box-shadow .28s ease;
+    0 8px 20px -4px rgba(15,23,42,.18),
+    0 2px 6px rgba(15,23,42,.08),
+    0 0 0 .5px rgba(15,23,42,.07),
+    inset 0 2.5px 2px rgba(255,255,255,1),
+    inset 0 -3px 5px rgba(145,168,196,.24),
+    inset 2px 0 2px rgba(255,160,122,.22),
+    inset -2px 0 2px rgba(108,202,255,.26);
+  transition:transform .42s var(--ease-apple),width .42s var(--ease-apple),box-shadow .28s ease;
   will-change:transform,width;
 }
 .lg-lens.moving{
   box-shadow:
-    0 8px 22px -4px rgba(18,77,64,.20),
-    0 2px 5px rgba(15,23,42,.09),
-    0 0 0 .5px rgba(18,77,64,.12),
-    inset 0 2px 1px rgba(255,255,255,1),
-    inset 1.5px 0 0 rgba(95,198,255,.28),
-    inset -1.5px 0 0 rgba(205,138,255,.24);
+    0 12px 26px -4px rgba(18,77,64,.24),
+    0 3px 8px rgba(15,23,42,.10),
+    0 0 0 .5px rgba(18,77,64,.14),
+    inset 0 3px 2px rgba(255,255,255,1),
+    inset 0 -3px 5px rgba(120,175,210,.28),
+    inset 2.5px 0 3px rgba(255,150,110,.34),
+    inset -2.5px 0 3px rgba(96,198,255,.38);
 }
 nav.lg-tabs button{
   position:relative;z-index:2;flex:1;
-  height:34px;padding:0 12px;border-radius:999px;
+  height:36px;padding:0 var(--s-3);border-radius:var(--r-pill);
   font-size:13px;font-weight:540;color:var(--ink-2);white-space:nowrap;
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  transition:color .22s ease,transform .2s var(--ease-spring);
+  transition:color .22s ease,transform .22s var(--ease-spring);
 }
-nav.lg-tabs button em{font-style:normal;font-size:11.5px;font-weight:450;opacity:.72;transition:color .22s ease,opacity .22s ease}
+nav.lg-tabs button em{font-style:normal;font-size:11.5px;font-weight:480;opacity:.76;transition:color .22s ease,opacity .22s ease}
 nav.lg-tabs button:hover{color:var(--ink)}
 nav.lg-tabs button:active{transform:scale(.96)}
-nav.lg-tabs button.active{color:var(--ink);font-weight:720}
-nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:650}
+nav.lg-tabs button.active{color:var(--ink);font-weight:700}
+nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
 
-/* Primary Tinted Liquid Glass CTA (Bottom Right) */
-.lg-cta{
-  background:linear-gradient(180deg,rgba(36,41,49,.90) 0%,rgba(16,19,24,.96) 100%);
-  color:#fff;padding:9px 20px;border-radius:999px;font-size:13px;font-weight:620;
-  box-shadow:
-    0 10px 24px -6px rgba(15,23,42,.34),
-    0 2px 6px rgba(15,23,42,.16),
-    inset 0 1.5px 1px rgba(255,255,255,.38),
-    inset 0 -1px 1px rgba(0,0,0,.35);
-  transition:transform .28s var(--ease-spring),box-shadow .22s ease,filter .2s ease;
-}
-.lg-cta::before{
-  background:linear-gradient(var(--ang),rgba(255,255,255,.62) 0%,rgba(155,215,255,.28) 28%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.34) 100%);
-}
-.lg-cta::after{
-  background:
-    radial-gradient(140px circle at var(--mx) var(--my), rgba(255,255,255,.28) 0%, transparent 65%),
-    linear-gradient(180deg, rgba(255,255,255,.20) 0%, transparent 48%);
-  box-shadow:none;
-}
-.lg-cta:hover{transform:translateY(-1.5px);filter:brightness(1.06);box-shadow:0 14px 28px -6px rgba(15,23,42,.42),inset 0 1.5px 1px rgba(255,255,255,.46)}
-.lg-cta:active{transform:scale(.96)}
-
-#deck{flex:1;display:flex;flex-direction:column}
-
-/* ==========================================================================
-   Editorial Hero + Real Refractive Clear Liquid Glass Pill on Photos
-   ========================================================================== */
-.hero{padding-bottom:26px}
-h1{
-  font-size:clamp(23px,2.1vw,29px);line-height:1.24;font-weight:760;
-  margin:0 0 8px;letter-spacing:-.35px;text-wrap:balance;color:var(--ink);
-}
-.thesis{
-  font-size:14.5px;line-height:1.68;color:var(--ink-2);margin:0 0 16px;max-width:62ch;text-wrap:pretty;
-}
-
-.story-frame{
-  position:relative;width:100%;border-radius:18px;overflow:hidden;background:#f4f5f7;
-  box-shadow:0 14px 36px -8px rgba(15,23,42,.11),0 0 0 1px rgba(15,23,42,.06);cursor:zoom-in;
-}
-.story-frame img{width:100%;height:auto;display:block;transition:transform .5s var(--ease-apple)}
-.story-frame:hover img{transform:scale(1.012)}
-
-/* Clear Liquid Glass Badge Floating Over Rich Photographic Media (Live Refraction!) */
+/* Clear 7-Layer Liquid Glass Pill Floating Over Rich Photography */
 .story-glass-pill{
-  position:absolute;right:12px;bottom:12px;z-index:5;
-  display:inline-flex;align-items:center;gap:5px;
-  padding:6px 12px;border-radius:999px;
-  font-size:11.5px;font-weight:620;color:#fff;letter-spacing:.1px;
-  text-shadow:0 1px 3px rgba(0,0,0,.42);
-  background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(22,26,34,.28) 100%);
-  backdrop-filter:blur(10px) saturate(185%) brightness(1.06);
-  -webkit-backdrop-filter:blur(10px) saturate(185%) brightness(1.06);
+  position:absolute;right:var(--s-3);bottom:var(--s-3);z-index:5;
+  display:inline-flex;align-items:center;gap:6px;
+  height:34px;padding:0 var(--s-3);border-radius:var(--r-pill);
+  font-size:12px;font-weight:620;color:#fff;letter-spacing:.01em;
+  text-shadow:0 1px 3px rgba(0,0,0,.48);
+  /* Apple HIG Clear Liquid Glass + 35% adaptive dark scrim for photo legibility */
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(14,18,26,.38) 100%);
+  backdrop-filter:blur(12px) saturate(185%) brightness(1.04);
+  -webkit-backdrop-filter:blur(12px) saturate(185%) brightness(1.04);
   box-shadow:
-    0 8px 22px rgba(0,0,0,.24),
-    inset 0 1.5px .8px rgba(255,255,255,.72),
-    inset 0 -1px 1px rgba(0,0,0,.25),
-    inset 1px 0 0 rgba(120,215,255,.28),
-    inset -1px 0 0 rgba(235,165,255,.22);
-  transition:transform .28s var(--ease-spring),background .2s ease;
+    0 10px 26px rgba(0,0,0,.28),
+    0 2px 6px rgba(0,0,0,.16),
+    inset 0 2px 1.2px rgba(255,255,255,.78),
+    inset 0 -2px 3px rgba(0,0,0,.28),
+    inset 2px 0 2px rgba(255,156,118,.34),
+    inset -2px 0 2px rgba(102,210,255,.38);
+  transition:transform .3s var(--ease-spring),background .22s ease;
 }
 .story-glass-pill::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
-  background:linear-gradient(135deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.22) 45%,rgba(255,255,255,.55) 100%);
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;
+  background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,180,145,.52) 18%,rgba(255,255,255,.26) 48%,rgba(128,215,255,.68) 80%,rgba(218,166,255,.58) 100%);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
 }
-@supports (backdrop-filter: url(#lg-refract-pill)) {
+@supports (backdrop-filter: url(#lg-prism-pill)) {
   .story-glass-pill{
-    backdrop-filter:url(#lg-refract-pill) blur(2.5px) saturate(185%) brightness(1.06);
+    backdrop-filter:url(#lg-prism-pill) blur(2.2px) saturate(190%) brightness(1.05);
   }
 }
 .story-frame:hover .story-glass-pill{transform:scale(1.04)}
 
-.story-cap{
-  margin:10px 2px 0;font-size:12.5px;line-height:1.56;color:var(--ink-2);
+/* Segmented Liquid Glass Control (Album Switcher) */
+.ab-switch{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:var(--r-pill);
+  background:rgba(15,23,42,.058);
+  box-shadow:inset 0 1px 2.5px rgba(15,23,42,.08),inset 0 -1px 0 rgba(255,255,255,.85);
 }
+.ab-btn{
+  height:30px;padding:0 var(--s-3);border-radius:var(--r-pill);
+  font-size:12px;font-weight:600;color:var(--ink-2);
+  transition:transform .24s var(--ease-spring),background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.ab-btn:hover{color:var(--ink)}
+.ab-btn:active{transform:scale(.95)}
+.ab-btn.cur{
+  background:linear-gradient(180deg,rgba(24,104,86,.94),rgba(14,72,58,.98));color:#fff;
+  box-shadow:
+    0 6px 16px -3px rgba(18,77,64,.38),
+    inset 0 1.8px .8px rgba(255,255,255,.46),
+    inset 0 -1.5px 2px rgba(0,0,0,.22),
+    inset 1px 0 1px rgba(120,230,200,.24);
+}
+
+/* Prominent Liquid Glass Primary CTA (.buttonStyle(.glassProminent)) */
+.lg-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  height:40px;padding:0 var(--s-5);border-radius:var(--r-pill);
+  font-size:13.5px;font-weight:620;color:#fff;letter-spacing:-.005em;
+  background:linear-gradient(180deg,rgba(38,44,54,.90) 0%,rgba(16,19,24,.96) 100%);
+  box-shadow:
+    0 12px 28px -6px rgba(15,23,42,.34),
+    0 3px 8px rgba(15,23,42,.16),
+    inset 0 2px 1.2px rgba(255,255,255,.42),
+    inset 0 -2px 3px rgba(0,0,0,.38);
+  transition:transform .28s var(--ease-spring),box-shadow .22s ease,filter .2s ease;
+}
+.lg-cta::before{
+  background:linear-gradient(var(--ang),rgba(255,255,255,.68) 0%,rgba(255,176,140,.34) 22%,rgba(255,255,255,.08) 54%,rgba(128,212,255,.42) 86%,rgba(255,255,255,.52) 100%);
+}
+.lg-cta::after{
+  background:
+    radial-gradient(150px circle at var(--mx) var(--my), rgba(255,255,255,.28) 0%, transparent 64%),
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, transparent 48%);
+  box-shadow:none;
+}
+.lg-cta:hover{transform:translateY(-1.5px);filter:brightness(1.07);box-shadow:0 16px 32px -6px rgba(15,23,42,.42),inset 0 2px 1.2px rgba(255,255,255,.52)}
+.lg-cta:active{transform:scale(.96)}
 
 /* ==========================================================================
-   Sculptural Light Liquid Glass Cards (Evidence, Research Basis, Directory, PM Trio)
+   LAYER 1 — CONTENT LAYER (Pure Apple #ffffff + Standard #f5f5f7 Surfaces)
+   NO Liquid Glass, NO floating shadow clutter, generous 4/8pt whitespace.
    ========================================================================== */
-.lg-card{
-  background:var(--lg-card-bg);
-  backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
-  box-shadow:var(--lg-shadow-card);
-  transition:transform .32s var(--ease-spring),box-shadow .26s ease;
+#deck{flex:1;display:flex;flex-direction:column}
+#deck.deck-enter{animation:appleReveal .22s var(--ease-apple) both}
+@keyframes appleReveal{from{opacity:.9;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.hero{padding-bottom:var(--s-8)}
+h1{
+  font-size:clamp(26px,2.2vw,31px);line-height:1.20;font-weight:700;
+  margin:0 0 var(--s-3);letter-spacing:-.024em;text-wrap:balance;color:var(--ink);
 }
-.lg-card:hover{box-shadow:var(--lg-shadow-card-hover)}
+.thesis{
+  font-size:14.5px;line-height:1.68;color:var(--ink-2);margin:0 0 var(--s-5);max-width:62ch;text-wrap:pretty;
+}
+
+.story-frame{
+  position:relative;width:100%;border-radius:var(--r-lg);overflow:hidden;background:var(--surface);
+  cursor:zoom-in;
+}
+.story-frame img{width:100%;height:auto;display:block;transition:transform .55s var(--ease-apple)}
+.story-frame:hover img{transform:scale(1.012)}
+.story-cap{
+  margin:var(--s-3) 2px 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);letter-spacing:.006em;
+}
+
+/* Standard Apple Grouped Surface (#f5f5f7 — Zero Drop Shadow) */
+.apple-group{
+  background:var(--surface);
+  border-radius:var(--r-lg);
+}
 
 .evidence-bar{
-  margin-top:16px;padding:14px 16px;border-radius:18px;
-  display:flex;flex-direction:column;gap:8px;
+  margin-top:var(--s-5);padding:var(--s-4) var(--s-5);
+  display:flex;flex-direction:column;gap:var(--s-2);
 }
-.ev-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ev-top b{font-size:12.5px;font-weight:720;color:var(--ink)}
-.ev-top small{font-size:11px;color:var(--ink-3)}
-.ev-stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.ev-num{font-size:19px;font-weight:760;color:var(--brand);letter-spacing:-.3px}
-.ev-desc{font-size:12.5px;color:var(--ink-2);line-height:1.52;flex:1;min-width:220px}
-.ev-quotes{display:flex;flex-wrap:wrap;gap:7px}
+.ev-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap}
+.ev-top b{font-size:13px;font-weight:660;color:var(--ink);letter-spacing:-.008em}
+.ev-top small{font-size:11.5px;color:var(--ink-3);letter-spacing:.01em}
+.ev-stat{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.ev-num{font-size:20px;font-weight:720;color:var(--brand);letter-spacing:-.02em}
+.ev-desc{font-size:13px;color:var(--ink-2);line-height:1.54;flex:1;min-width:220px}
+.ev-quotes{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:2px}
 .ev-q{
-  font-size:11.5px;color:var(--ink-2);
-  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(241,245,251,.88));
-  box-shadow:0 2px 6px rgba(15,23,42,.05),0 0 0 .5px rgba(15,23,42,.08),inset 0 1px 0 #fff;
-  padding:3px 10px;border-radius:999px;
+  font-size:11.5px;color:var(--ink-2);background:#ffffff;
+  border:1px solid rgba(60,60,67,.08);
+  padding:4px var(--s-3);border-radius:var(--r-pill);
 }
 
-/* Overview Tab (00 总览): Personas, Research Basis, Clickable Priority Roadmap */
-.persona-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:15px}
-.persona-col{
-  padding:13px 15px;border-radius:16px;
+/* 00 总览: Personas, Research Basis, Apple Inset Grouped Directory */
+.persona-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-5)}
+.persona-col{padding:var(--s-4) var(--s-5)}
+.persona-col b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.008em}
+.persona-col p{margin:0;font-size:13px;line-height:1.60;color:var(--ink-2);text-wrap:pretty}
+
+.basis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
+.basis-item{padding:var(--s-4) var(--s-5)}
+.basis-item small{display:block;font-size:11.5px;font-weight:660;color:var(--brand);margin-bottom:4px;letter-spacing:.01em}
+.basis-item b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.008em}
+.basis-item p{margin:0;font-size:12.5px;line-height:1.56;color:var(--ink-2)}
+
+/* Authentic Apple iOS/macOS Inset Grouped List */
+.dir-list{
+  background:var(--surface);border-radius:var(--r-lg);overflow:hidden;
 }
-.persona-col b{display:block;font-size:13.5px;font-weight:720;color:var(--ink);margin-bottom:4px}
-.persona-col p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
-
-.basis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.basis-item{padding:14px 15px;border-radius:18px}
-.basis-item:hover{transform:translateY(-2px)}
-.basis-item small{display:block;font-size:11px;font-weight:740;color:var(--brand);margin-bottom:3px}
-.basis-item b{display:block;font-size:13.5px;font-weight:720;color:var(--ink);margin-bottom:4px}
-.basis-item p{margin:0;font-size:12px;line-height:1.56;color:var(--ink-2)}
-
-.dir-list{display:flex;flex-direction:column;gap:11px}
 .dir-row{
-  width:100%;text-align:left;padding:14px 16px;border-radius:18px;
-  display:grid;grid-template-columns:94px 1fr auto;gap:14px;align-items:center;
+  position:relative;width:100%;text-align:left;
+  padding:var(--s-4) var(--s-5);
+  display:grid;grid-template-columns:96px 1fr auto;gap:var(--s-4);align-items:center;
+  transition:background .18s ease,transform .2s var(--ease-spring);
 }
-.dir-row:hover{transform:translateY(-2px)}
-.dir-row:active{transform:scale(.988)}
+.dir-row + .dir-row::before{
+  content:"";position:absolute;top:0;left:var(--s-5);right:0;height:1px;background:var(--sep);
+}
+.dir-row:hover{background:var(--surface-hover)}
+.dir-row:active{transform:scale(.994)}
 .dir-prio{
-  font-size:11px;font-weight:740;padding:5px 0;border-radius:999px;white-space:nowrap;text-align:center;
-  box-shadow:inset 0 1px .5px rgba(255,255,255,.45),0 2px 6px rgba(15,23,42,.08);
+  font-size:11.5px;font-weight:680;padding:4px 0;border-radius:var(--r-pill);
+  white-space:nowrap;text-align:center;letter-spacing:.01em;
 }
-.dir-prio.p0{background:linear-gradient(180deg,#186453,#10473b);color:#fff}
-.dir-prio.p1{background:linear-gradient(180deg,rgba(22,102,84,.16),rgba(18,77,64,.10));color:var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 .5px rgba(18,77,64,.15)}
-.dir-prio.p2{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(237,241,247,.88));color:var(--ink-2);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(15,23,42,.10)}
-.dir-body b{display:block;font-size:14px;font-weight:720;color:var(--ink);margin-bottom:2px}
-.dir-body p{margin:0;font-size:12.5px;line-height:1.52;color:var(--ink-2)}
+.dir-prio.p0{background:var(--brand);color:#fff}
+.dir-prio.p1{background:var(--brand-soft);color:var(--brand)}
+.dir-prio.p2{background:#ffffff;color:var(--ink-2);border:1px solid var(--sep)}
+.dir-body b{display:block;font-size:14.5px;font-weight:660;color:var(--ink);margin-bottom:2px;letter-spacing:-.01em}
+.dir-body p{margin:0;font-size:12.5px;line-height:1.54;color:var(--ink-2)}
 .dir-go{
-  font-size:12px;font-weight:650;color:var(--brand);white-space:nowrap;
-  padding:5px 11px;border-radius:999px;
-  background:rgba(18,77,64,.065);
-  transition:background .2s ease,transform .2s var(--ease-spring);
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12.5px;font-weight:600;color:var(--brand);white-space:nowrap;
+  transition:transform .22s var(--ease-spring);
 }
-.dir-row:hover .dir-go{background:rgba(18,77,64,.12);transform:translateX(2px)}
+.dir-row:hover .dir-go{transform:translateX(3px)}
 
-/* Hairline Sections */
-.sec{border-top:1px solid var(--line);padding:24px 0}
+/* Sections (Generous Apple Breathing Space) */
+.sec{border-top:1px solid var(--sep);padding:var(--s-8) 0}
 .sec-head{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-bottom:14px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  margin-bottom:var(--s-4);flex-wrap:wrap;
 }
 .sec-head h2{
-  font-size:15.5px;line-height:1.35;font-weight:730;margin:0;color:var(--ink);
-  letter-spacing:-.2px;text-wrap:balance;
+  font-size:19px;line-height:1.28;font-weight:660;margin:0;color:var(--ink);
+  letter-spacing:-.016em;text-wrap:balance;
 }
-.sec-head span{font-size:11.5px;color:var(--ink-3)}
+.sec-head span{font-size:12px;color:var(--ink-3);letter-spacing:.008em}
 
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5);align-items:start}
 
-/* Figures (100% natural aspect ratio, clean content layer per Apple HIG) */
-.fig{display:flex;flex-direction:column;gap:8px}
-.fig.hl .anno-wrap{box-shadow:0 0 0 1.8px var(--brand),0 12px 28px rgba(18,77,64,.10)}
+/* Figures (100% natural aspect ratio, clean frameless Apple media presentation) */
+.fig{display:flex;flex-direction:column;gap:var(--s-2)}
+.fig.hl .anno-wrap{box-shadow:0 0 0 2px var(--brand)}
 .anno-wrap{
-  position:relative;width:100%;border-radius:15px;overflow:hidden;background:#0e0f12;
-  border:1px solid var(--line);cursor:zoom-in;
+  position:relative;width:100%;border-radius:var(--r-md);overflow:hidden;background:#0e0f12;
+  cursor:zoom-in;
 }
-.anno-wrap.light{background:#f5f5f3}
+.anno-wrap.light{background:var(--surface)}
 .anno-wrap img{width:100%;height:auto;display:block}
 .anno-wrap svg.anno{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
-.fig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
-.fig-head b{font-size:13.5px;font-weight:700;color:var(--ink)}
+.fig-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:2px 2px 0}
+.fig-head b{font-size:14px;font-weight:660;color:var(--ink);letter-spacing:-.008em}
 .pill-tag{
-  font-size:10.5px;font-weight:650;padding:2.5px 9px;border-radius:999px;
-  background:linear-gradient(180deg,#fff,#eef1f6);color:var(--ink-2);
-  box-shadow:0 1px 3px rgba(15,23,42,.06),0 0 0 .5px rgba(15,23,42,.08),inset 0 1px 0 #fff;
-  white-space:nowrap;flex-shrink:0;
+  font-size:11px;font-weight:620;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);color:var(--ink-2);white-space:nowrap;flex-shrink:0;
 }
-.fig.hl .pill-tag{
-  background:linear-gradient(180deg,#186453,#10473b);color:#fff;
-  box-shadow:0 4px 10px rgba(18,77,64,.24),inset 0 1px .5px rgba(255,255,255,.36);
-}
+.fig.hl .pill-tag{background:var(--brand);color:#fff}
 .fig-cap{margin:0;padding:0 2px;font-size:12.5px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
 
-/* Competitor Strip */
-.comp-notes{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.cn-col{padding:11px 13px;border-radius:15px}
-.cn-col b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px}
+/* Competitor Strip & Flow (Standard Apple #f5f5f7) */
+.comp-notes{margin-top:var(--s-4);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
+.cn-col{padding:var(--s-4)}
+.cn-col b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:4px}
 .cn-pin{
   width:18px;height:18px;border-radius:50%;background:var(--mark);color:#fff;
   font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;
 }
-.cn-col p{margin:0;font-size:12px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
+.cn-col p{margin:0;font-size:12.5px;line-height:1.54;color:var(--ink-2);text-wrap:pretty}
 
 .mviz-flow{
-  margin-top:16px;padding:13px 15px;border-radius:18px;
-  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  margin-top:var(--s-4);padding:var(--s-4) var(--s-5);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);
 }
-.mf-step small{display:block;font-size:10.5px;font-weight:750;color:var(--brand);margin-bottom:2px}
-.mf-step b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:2px}
-.mf-step span{display:block;font-size:11.5px;line-height:1.48;color:var(--ink-2)}
+.mf-step small{display:block;font-size:11px;font-weight:700;color:var(--brand);margin-bottom:2px;letter-spacing:.01em}
+.mf-step b{display:block;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:2px}
+.mf-step span{display:block;font-size:12px;line-height:1.48;color:var(--ink-2)}
 
 /* 4-Scene Phone Viewfinder Cards */
-.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.pv-card{display:flex;flex-direction:column;gap:8px}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
+.pv-card{display:flex;flex-direction:column;gap:var(--s-2)}
 .pv-phone{
-  background:#070709;border-radius:18px;padding:7px 7px 8px;
-  border:1.5px solid #30333a;
-  box-shadow:0 12px 26px rgba(17,19,21,.13),inset 0 1px 0 rgba(255,255,255,.14);
+  background:#070709;border-radius:var(--r-lg);padding:8px;
+  border:1.5px solid #2c2f36;
   display:flex;flex-direction:column;gap:6px;cursor:zoom-in;
 }
 .pv-top{display:flex;align-items:center;justify-content:space-between;padding:0 5px;height:16px;color:#fff;font-size:9px;font-weight:600}
 .pv-island{width:46px;height:11px;border-radius:99px;background:#000;border:1px solid rgba(255,255,255,.12)}
 .pv-fmt{padding:1.5px 6px;border-radius:99px;background:rgba(255,255,255,.12);font-size:8.5px;color:rgba(255,255,255,.88)}
-.pv-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#111}
+.pv-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#111}
 .pv-stage img{width:100%;height:100%;object-fit:cover;display:block}
 .pv-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .pv-hint{
   position:absolute;left:50%;transform:translateX(-50%);
-  padding:3px 9px;border-radius:99px;font-size:9.5px;font-weight:600;color:#fff;white-space:nowrap;
-  background:rgba(24,24,30,.36);backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);
+  padding:3px 10px;border-radius:99px;font-size:9.5px;font-weight:600;color:#fff;white-space:nowrap;
+  background:rgba(24,24,30,.38);backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);
   border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.45);
-  box-shadow:0 4px 12px rgba(0,0,0,.22);
 }
 .pv-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
 .pv-pill{
   display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 8px;border-radius:99px;
-  background:rgba(24,24,30,.34);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
-  border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.22);
-  font-size:9.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.38);
+  background:rgba(24,24,30,.36);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
+  border:1px solid rgba(255,255,255,.28);font-size:9.5px;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.38);
 }
 .pv-btn{padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.92);font-weight:600;font-size:9px}
 .pv-btn.on{background:rgba(238,238,246,.34);color:#fff;box-shadow:inset 0 1px .5px rgba(255,255,255,.5)}
@@ -459,135 +452,138 @@ h1{
 .pv-shutter{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #09090b;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
 .pv-mode{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .pv-meta{display:flex;flex-direction:column;gap:2px;padding:0 2px}
-.pv-meta b{font-size:13px;font-weight:700;color:var(--ink)}
-.pv-meta small{font-size:12px;line-height:1.48;color:var(--ink-2)}
+.pv-meta b{font-size:13.5px;font-weight:660;color:var(--ink)}
+.pv-meta small{font-size:12.5px;line-height:1.50;color:var(--ink-2)}
 
 /* Dual-Path Route Rows */
-.route-stack{display:flex;flex-direction:column;gap:18px}
+.route-stack{display:flex;flex-direction:column;gap:var(--s-5)}
 .route-row{
-  display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:center;
-  padding-bottom:18px;border-bottom:1px dashed var(--line-strong);
+  display:grid;grid-template-columns:30% 1fr;gap:var(--s-5);align-items:center;
+  padding-bottom:var(--s-5);border-bottom:1px solid var(--sep);
 }
 .route-row:last-child{padding-bottom:0;border-bottom:none}
-.route-copy small{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px}
+.route-copy small{display:block;font-size:11.5px;font-weight:660;color:var(--ink-3);margin-bottom:4px;letter-spacing:.01em}
 .route-row.hl .route-copy small{color:var(--brand)}
-.route-copy b{display:block;font-size:14px;font-weight:720;color:var(--ink);line-height:1.38;margin-bottom:5px}
+.route-copy b{display:block;font-size:14.5px;font-weight:660;color:var(--ink);line-height:1.38;margin-bottom:6px;letter-spacing:-.01em}
 .route-copy p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
-.route-visuals{display:grid;grid-template-columns:1fr 20px 1fr;gap:8px;align-items:center}
-.route-arrow{text-align:center;font-size:17px;font-weight:700;color:var(--brand)}
+.route-visuals{display:grid;grid-template-columns:1fr 20px 1fr;gap:var(--s-2);align-items:center}
+.route-arrow{display:flex;justify-content:center;color:var(--brand)}
 
 /* Album Split Anatomy + Rolls */
-.split-anno{display:grid;grid-template-columns:46% 1fr;gap:20px;align-items:start}
-.callouts{display:flex;flex-direction:column;gap:13px}
-.co-item{display:flex;gap:10px;align-items:flex-start}
+.split-anno{display:grid;grid-template-columns:46% 1fr;gap:var(--s-5);align-items:start}
+.callouts{display:flex;flex-direction:column;gap:var(--s-4)}
+.co-item{display:flex;gap:var(--s-3);align-items:flex-start}
 .co-num{
-  flex:none;width:21px;height:21px;border-radius:50%;background:var(--mark);color:#fff;
+  flex:none;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;
   font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;
 }
-.co-item b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
-.co-item p{margin:0;font-size:12.5px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
-.sort-flow{margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;font-weight:650;color:var(--brand)}
-.sort-flow span{background:var(--brand-soft);padding:2px 8px;border-radius:6px}
+.co-item b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:2px}
+.co-item p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
+.sort-flow{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:620;color:var(--brand)}
+.sort-flow span{background:var(--brand-soft);padding:3px 10px;border-radius:8px}
 
-.sub-band{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line-strong)}
-.sub-band-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.sub-band-head b{font-size:13.5px;font-weight:700;color:var(--ink)}
-.sub-band-head span{font-size:11.5px;color:var(--ink-3)}
-.sync-link{font-size:11.5px;font-weight:650;color:var(--brand);padding:4px 11px;white-space:nowrap}
+.sub-band{margin-top:var(--s-6);padding-top:var(--s-6);border-top:1px solid var(--sep)}
+.sub-band-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-4)}
+.sub-band-head b{font-size:14.5px;font-weight:660;color:var(--ink)}
+.sub-band-head span{font-size:12px;color:var(--ink-3)}
+.sync-link{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:620;color:var(--brand);
+  padding:4px 10px;border-radius:var(--r-pill);background:var(--brand-soft);
+  white-space:nowrap;transition:background .18s ease,transform .2s var(--ease-spring);
+}
+.sync-link:hover{background:rgba(18,77,64,.14);transform:translateX(1px)}
+.sync-link:active{transform:scale(.96)}
 
-/* Liquid Glass Grouped Segmented Control (GlassButtonGroup style) */
-.ab-switch{
-  display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:999px;
-  background:rgba(15,23,42,.052);
-  box-shadow:inset 0 1px 2px rgba(15,23,42,.075),inset 0 -1px 0 rgba(255,255,255,.8);
-}
-.ab-btn{
-  padding:4.5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink-2);
-  transition:transform .22s var(--ease-spring),background .2s ease,color .2s ease,box-shadow .2s ease;
-}
-.ab-btn:hover{color:var(--ink)}
-.ab-btn:active{transform:scale(.95)}
-.ab-btn.cur{
-  background:linear-gradient(180deg,rgba(24,102,84,.94),rgba(15,72,58,.98));color:#fff;
-  box-shadow:
-    0 5px 14px -3px rgba(18,77,64,.36),
-    inset 0 1.5px .6px rgba(255,255,255,.42),
-    inset 0 -1px 0 rgba(0,0,0,.22);
-}
-
-/* Compact 3-Column Bottom Liquid Glass Cards: Priority | Threshold | Risk */
+/* Compact 3-Column Bottom Apple Grouped Strip: Priority | Threshold | Risk */
 .pm-trio{
-  border-top:1px solid var(--line);padding:22px 0 4px;
-  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  border-top:1px solid var(--sep);padding:var(--s-8) 0 var(--s-2);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4);
 }
-.pm-col{
-  padding:13px 14px;border-radius:18px;
-}
-.pm-col:hover{transform:translateY(-2px)}
+.pm-col{padding:var(--s-4) var(--s-5)}
 .pm-col small{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:11px;font-weight:750;color:var(--ink-2);margin-bottom:5px;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:680;color:var(--ink-2);margin-bottom:6px;letter-spacing:.01em;
 }
 .pm-col small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
 .pm-col.prio small{color:var(--brand)}
 .pm-col.prio small::before{background:var(--brand)}
 .pm-col.risk small{color:var(--mark)}
 .pm-col.risk small::before{background:var(--mark)}
-.pm-col p{margin:0;font-size:12.2px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
+.pm-col p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2);text-wrap:pretty}
 
 footer{
-  display:flex;align-items:center;justify-content:space-between;
-  border-top:1px solid var(--line);padding-top:16px;margin-top:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);
+  border-top:1px solid var(--sep);padding-top:var(--s-5);margin-top:var(--s-6);
 }
-footer small{font-size:12px;color:var(--ink-3)}
+footer small{font-size:12.5px;color:var(--ink-3);letter-spacing:.008em}
 
 dialog{
   border:none;background:rgba(14,16,20,.88);
-  backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);
-  padding:18px;border-radius:22px;color:#fff;max-width:90vw;max-height:90vh;
-  box-shadow:0 32px 72px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(28px) saturate(165%);-webkit-backdrop-filter:blur(28px) saturate(165%);
+  padding:var(--s-5);border-radius:24px;color:#fff;max-width:90vw;max-height:90vh;
+  box-shadow:0 32px 72px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.22);
 }
-dialog::backdrop{background:rgba(10,12,16,.66);backdrop-filter:blur(8px)}
-dialog img{max-width:84vw;max-height:78vh;border-radius:12px;display:block;margin:0 auto}
-dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.82);margin:10px 0 0}
+dialog::backdrop{background:rgba(10,12,16,.64);backdrop-filter:blur(10px)}
+dialog img{max-width:84vw;max-height:78vh;border-radius:14px;display:block;margin:0 auto}
+dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var(--s-3) 0 0}
 
-/* Accessibility Fallbacks (Apple HIG Requirements) */
+/* Accessibility Fallbacks (Apple HIG Mandatory) */
 @media (prefers-reduced-motion: reduce){
-  .lg-lens,.lg-card,.lg-btn,.lg-cta,.story-frame img,.story-glass-pill{transition:none!important}
-  .lg-surface:hover{--glow-op:0}
+  #deck.deck-enter{animation:none!important}
+  .lg-lens,.lg-pill,.lg-cta,.story-frame img,.story-glass-pill,.dir-row,.dir-go{transition:none!important}
+  .lg-glass:hover{--glow:0}
 }
 @media (prefers-reduced-transparency: reduce),(prefers-contrast: more){
-  .top-glass-bar,.lg-card,.lg-btn,.sync-link{
+  .top-glass-bar,.lg-pill{
     background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-    box-shadow:0 0 0 1px rgba(15,23,42,.22)!important;
+    box-shadow:0 0 0 1px rgba(29,29,31,.24)!important;
   }
-  .story-glass-pill{background:rgba(17,19,21,.86)!important;backdrop-filter:none!important}
+  .story-glass-pill{background:rgba(29,29,31,.92)!important;backdrop-filter:none!important}
 }
 
 @media(max-width:860px){
   html,body,main,.left-pane,.right-pane{height:auto;overflow:visible}
   main{display:block}
   .left-pane{height:68dvh}
-  article{padding:0 16px 28px}
-  .top-sticky{padding:10px 0 6px}
+  article{padding:0 var(--s-4) var(--s-8)}
+  .top-sticky{padding:var(--s-3) 0 var(--s-2)}
+  nav.lg-tabs button{height:44px}
+  .lg-pill{height:40px}
+  .lg-cta{height:44px}
   .grid-2,.persona-row,.basis-grid,.comp-notes,.mviz-flow,.pv-grid,.route-row,.split-anno,.pm-trio{grid-template-columns:1fr}
-  .dir-row{grid-template-columns:1fr;gap:8px}
-  .dir-prio{width:fit-content;padding:4px 12px}
+  .dir-row{grid-template-columns:1fr;gap:var(--s-2)}
+  .dir-prio{width:fit-content;padding:4px var(--s-3)}
 }
 </style>
 <svg class="lg-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="lg-refract-bar" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="pre"/>
+    <!-- 7-Layer Apple Liquid Glass: Real SDF Edge Refraction + 3-Channel RGB Spectral Dispersion -->
+    <filter id="lg-prism-bar" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="blur"/>
       <feImage id="lg-map-bar" href="" preserveAspectRatio="none" result="map"/>
-      <feDisplacementMap id="lg-disp-bar" in="pre" in2="map" scale="14" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-      <feColorMatrix in="disp" type="saturate" values="1.42"/>
+      <feDisplacementMap id="lg-disp-bar-r" in="blur" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rC"/>
+      <feDisplacementMap id="lg-disp-bar-g" in="blur" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gC"/>
+      <feDisplacementMap id="lg-disp-bar-b" in="blur" in2="map" scale="12" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bC"/>
+      <feBlend in="rC" in2="gC" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
+      <feColorMatrix in="prism" type="saturate" values="1.45"/>
     </filter>
-    <filter id="lg-refract-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="pre"/>
+    <filter id="lg-prism-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur"/>
       <feImage id="lg-map-pill" href="" preserveAspectRatio="none" result="map"/>
-      <feDisplacementMap id="lg-disp-pill" in="pre" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-      <feColorMatrix in="disp" type="saturate" values="1.55"/>
+      <feDisplacementMap id="lg-disp-pill-r" in="blur" in2="map" scale="28" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rC"/>
+      <feDisplacementMap id="lg-disp-pill-g" in="blur" in2="map" scale="21" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gC"/>
+      <feDisplacementMap id="lg-disp-pill-b" in="blur" in2="map" scale="14" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bC"/>
+      <feBlend in="rC" in2="gC" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
+      <feColorMatrix in="prism" type="saturate" values="1.58"/>
     </filter>
   </defs>
 </svg>
@@ -596,10 +592,13 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.82);margin:10p
   <div class="right-pane">
     <article>
       <div class="top-sticky">
-        <div class="top-glass-bar lg-surface">
+        <div class="top-glass-bar lg-glass">
           <header>
             <div class="brand"><b>彩焦相机迭代方案</b><span>（推荐电脑浏览器打开）</span></div>
-            <button class="reset lg-btn lg-surface" onclick="resetDemo()">↻ 重置演示</button>
+            <button class="reset lg-pill lg-glass" onclick="resetDemo()" aria-label="重置演示">
+              <svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.5V6h3.5"/></svg>
+              <span>重置演示</span>
+            </button>
           </header>
           <nav class="lg-tabs" role="tablist" aria-label="方案章节"><span class="lg-lens" aria-hidden="true"></span></nav>
         </div>
@@ -607,7 +606,7 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.82);margin:10p
       <section id="deck"></section>
       <footer>
         <small id="status"></small>
-        <button id="next" class="lg-cta lg-surface"></button>
+        <button id="next" class="lg-cta lg-glass"></button>
       </footer>
     </article>
   </div>
@@ -623,6 +622,11 @@ const chapters=[
   ['02 拍中','辅助拍摄'],
   ['03 拍后','相册与回顾']
 ]
+
+/* Crisp SF Symbols-style inline SVG icons (1.8px optical stroke) */
+const ICO_EXPAND='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3H13v3.5M13 3L8.8 7.2M6.5 13H3V9.5M3 13l4.2-4.2"/></svg>'
+const ICO_CHEV='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>'
+const ICO_ARROW='<svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>'
 
 function sendCam(msg){
   let fr=$('iframe')
@@ -690,7 +694,7 @@ function moveLens(activeIdx,animate=true){
   }
 }
 
-/* Bake real SDF rounded-rect edge refraction maps into SVG <feImage> (bilalgursen/liquid-glass math) */
+/* Bake SDF rounded-capsule bezel refraction map into SVG <feImage> (Snell edge curve) */
 function bakeRefractionMap(w,h,radius,strength){
   try{
     let cv=document.createElement('canvas');cv.width=w;cv.height=h
@@ -723,17 +727,23 @@ function bakeRefractionMap(w,h,radius,strength){
 }
 
 function initLiquidGlass(){
-  let bar=bakeRefractionMap(220,44,18,0.032)
+  let bar=bakeRefractionMap(220,48,22,0.036)
   if(bar){
-    let m=$('#lg-map-bar'),d=$('#lg-disp-bar')
-    if(m)m.setAttribute('href',bar.href)
-    if(d)d.setAttribute('scale',String(Math.min(bar.scale,18)))
+    let m=$('#lg-map-bar');if(m)m.setAttribute('href',bar.href)
+    let s=Math.min(bar.scale,22)
+    let r=$('#lg-disp-bar-r'),g=$('#lg-disp-bar-g'),b=$('#lg-disp-bar-b')
+    if(r)r.setAttribute('scale',(s*1.28).toFixed(1))
+    if(g)g.setAttribute('scale',s.toFixed(1))
+    if(b)b.setAttribute('scale',(s*0.72).toFixed(1))
   }
-  let pill=bakeRefractionMap(120,34,17,0.055)
+  let pill=bakeRefractionMap(120,34,17,0.062)
   if(pill){
-    let m=$('#lg-map-pill'),d=$('#lg-disp-pill')
-    if(m)m.setAttribute('href',pill.href)
-    if(d)d.setAttribute('scale',String(Math.min(pill.scale,22)))
+    let m=$('#lg-map-pill');if(m)m.setAttribute('href',pill.href)
+    let s=Math.min(pill.scale,24)
+    let r=$('#lg-disp-pill-r'),g=$('#lg-disp-pill-g'),b=$('#lg-disp-pill-b')
+    if(r)r.setAttribute('scale',(s*1.32).toFixed(1))
+    if(g)g.setAttribute('scale',s.toFixed(1))
+    if(b)b.setAttribute('scale',(s*0.68).toFixed(1))
   }
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
   let raf=0,lastE=null
@@ -742,7 +752,7 @@ function initLiquidGlass(){
     if(raf)return
     raf=requestAnimationFrame(()=>{
       raf=0
-      let el=lastE&&lastE.target&&lastE.target.closest&&lastE.target.closest('.lg-surface')
+      let el=lastE&&lastE.target&&lastE.target.closest&&lastE.target.closest('.lg-glass')
       if(!el)return
       let rc=el.getBoundingClientRect()
       if(!rc.width||!rc.height)return
@@ -767,6 +777,15 @@ function updateNav(activeIdx){
   })
   moveLens(activeIdx,navInit)
   navInit=true
+}
+
+function setDeck(html,ctaText){
+  let deck=$('#deck')
+  deck.classList.remove('deck-enter')
+  deck.innerHTML=html
+  void deck.offsetWidth
+  deck.classList.add('deck-enter')
+  $('#next').innerHTML='<span>'+ctaText+'</span>'+ICO_CHEV
 }
 
 function phoneSceneCard({key,title,desc,zoomTxt,hintTxt,hintTop,hintLeft='50%',aiTxt,btn1,btn2,svgInner,zoomCap}){
@@ -806,23 +825,23 @@ function phoneSceneCard({key,title,desc,zoomTxt,hintTxt,hintTop,hintLeft='50%',a
 
 function renderChapter(ch,albumMode){
   if(ch===0){
-    $('#deck').innerHTML=`
+    setDeck(`
       <div class="hero">
         <h1>彩焦现在做到哪了，这次我想先改哪三件事</h1>
         <p class="thesis">彩焦不只是泰迅手柄的配套工具，平时单拿手机出门，它是一台顺手的胶片直出相机。我平时很喜欢影像产品，之前在影石实习时接触过 App 引导、拍摄页和云存储，所以试完原版后重点想了一件事：用户没带配件时，下次还会因为什么打开它。</p>
 
         <div class="story-frame" onclick="zoom('overview_personas','两类典型使用场景：左为平时轻装随手拍胶片的旅行用户，右为会搭配手柄和手动档看重成片质感的摄影爱好者')">
           <img src="${P.overview_personas}" alt="两类典型用户使用彩焦相机的真实场景">
-          <span class="story-glass-pill">放大查看 ↗</span>
+          <span class="story-glass-pill">${ICO_EXPAND}<span>放大查看</span></span>
         </div>
         <div class="story-cap">两类最常见的人：平时掏出手机随手拍胶片的人，和看重质感、偶尔会配手柄与手动档的人。</div>
 
         <div class="persona-row">
-          <div class="persona-col lg-card lg-surface">
+          <div class="persona-col apple-group">
             <b>平时随手拍的人</b>
             <p>不背参数和英文代号，只要抬手直出好颜色；拍完习惯马上看一眼，满意才留存分享。</p>
           </div>
-          <div class="persona-col lg-card lg-surface">
+          <div class="persona-col apple-group">
             <b>看重质感的摄影爱好者</b>
             <p>可能因泰迅手柄装上彩焦，但出门不总带配件；能留住人的，是常用胶片和作品感相册。</p>
           </div>
@@ -835,17 +854,17 @@ function renderChapter(ch,albumMode){
           <span>先把原版摸透，再挑真问题下手</span>
         </div>
         <div class="basis-grid">
-          <div class="basis-item lg-card lg-surface">
+          <div class="basis-item apple-group">
             <small>实机走查</small>
             <b>3 段实机录屏完整复刻</b>
             <p>把原版取景、M 档、格式、水印和相册全走了一遍，左侧真机保留了全部原有功能，没凭空推翻。</p>
           </div>
-          <div class="basis-item lg-card lg-surface">
+          <div class="basis-item apple-group">
             <small>商店评论</small>
             <b>10 条商店评论逐条核对</b>
             <p>翻完中国区 App Store 公开评价，明确区分哪些是用户提过的线索，哪些是我自己试拍的猜测。</p>
           </div>
-          <div class="basis-item lg-card lg-surface">
+          <div class="basis-item apple-group">
             <small>竞品参考</small>
             <b>只取贴合胶片的做法</b>
             <p>对照了 Apple 照片、Google Photos、Lightroom、DJI 和美图，不照搬大而全，只留日常用得上的部分。</p>
@@ -859,57 +878,56 @@ function renderChapter(ch,albumMode){
           <span>按上线优先级排序，点击任意一行进入详情</span>
         </div>
         <div class="dir-list">
-          <button class="dir-row lg-card lg-surface" onclick="go(1)">
+          <button class="dir-row" onclick="go(1)">
             <span class="dir-prio p0">P0 最先做</span>
             <div class="dir-body">
               <b>01 拍前：收藏前置、按需收藏气泡与拍同款</b>
               <p>纯界面和本地状态改动，研发成本最低，最快解决翻找 16 款英文机身费劲的问题。</p>
             </div>
-            <span class="dir-go">查看详情 →</span>
+            <span class="dir-go"><span>查看</span>${ICO_CHEV}</span>
           </button>
 
-          <button class="dir-row lg-card lg-surface" onclick="go(3)">
+          <button class="dir-row" onclick="go(3)">
             <span class="dir-prio p1">P0 / P1 跟进</span>
             <div class="dir-body">
               <b>03 拍后：左下角双路径入口、通用时间轴与胶卷集</b>
               <p>入口分流和全部/按月/按年筛选一期就能上；胶卷集和按月按年多选放二期，兼顾找图和翻作品的满足感。</p>
             </div>
-            <span class="dir-go">查看详情 →</span>
+            <span class="dir-go"><span>查看</span>${ICO_CHEV}</span>
           </button>
 
-          <button class="dir-row lg-card lg-surface" onclick="go(2)">
+          <button class="dir-row" onclick="go(2)">
             <span class="dir-prio p2">P1 / P2 灰度</span>
             <div class="dir-body">
               <b>02 拍中：左下角透明提示、暗部提亮与构图引导</b>
               <p>暗部提亮和 48MP 提醒靠规则先上（P1）；四场景构图用 App 内置本地 AI（端侧 AI），受包体积和误判率影响，放 P2 灰度。</p>
             </div>
-            <span class="dir-go">查看详情 →</span>
+            <span class="dir-go"><span>查看</span>${ICO_CHEV}</span>
           </button>
         </div>
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio lg-card lg-surface"><small>整体排期思路</small><p>先把零算法成本、收益最确定的收藏和相册入口上线，再分步灰度验证内置 AI 提示。</p></div>
-        <div class="pm-col lg-card lg-surface"><small>软件和硬件的关系</small><p>泰迅配件解决第一次下载，把不带配件的日常拍摄体验做顺，才能真正留住老用户。</p></div>
-        <div class="pm-col risk lg-card lg-surface"><small>先说清风险</small><p>公开评论样本有限，目前都是原型假设，上线要按指标止损，不靠主观感觉硬推。</p></div>
-      </div>`
-    $('#next').textContent='开始看：01 拍前收藏与风格 →'
+        <div class="pm-col prio apple-group"><small>整体排期思路</small><p>先把零算法成本、收益最确定的收藏和相册入口上线，再分步灰度验证内置 AI 提示。</p></div>
+        <div class="pm-col apple-group"><small>软件和硬件的关系</small><p>泰迅配件解决第一次下载，把不带配件的日常拍摄体验做顺，才能真正留住老用户。</p></div>
+        <div class="pm-col risk apple-group"><small>先说清风险</small><p>公开评论样本有限，目前都是原型假设，上线要按指标止损，不靠主观感觉硬推。</p></div>
+      </div>`,'开始看：01 拍前收藏与风格')
     return
   }
 
   if(ch===1){
-    $('#deck').innerHTML=`
+    setDeck(`
       <div class="hero">
         <h1>风格多了以后，怎么让用户很快找到常用款</h1>
         <p class="thesis">彩焦有 16 款相机，大多用 FNC、FSA、cpm35 这类英文代号排在一起。人记得住上次那张照片的颜色，但很难背下代号，所以在试出感觉的当下就能顺手收起来。</p>
 
         <div class="story-frame" onclick="zoom('story_pre','面对一整排英文代号，普通用户往往只记得上次喜欢的暖调或胶片绿，每次都要重新试色')">
           <img src="${P.story_pre}" alt="拍前用户面对密集英文型号犹豫场景">
-          <span class="story-glass-pill">放大查看 ↗</span>
+          <span class="story-glass-pill">${ICO_EXPAND}<span>放大查看</span></span>
         </div>
         <div class="story-cap">脑子里记得的是上次喜欢的暖调，面对一整排英文代号，每次都得从头翻一遍。</div>
 
-        <div class="evidence-bar lg-card lg-surface">
+        <div class="evidence-bar apple-group">
           <div class="ev-top">
             <b>App Store 评论线索（中国区 id6748625063）</b>
             <small>10 条去重评论，非随机全量</small>
@@ -998,11 +1016,10 @@ function renderChapter(ch,albumMode){
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio lg-card lg-surface"><small>开发优先级（P0）</small><p>先上收藏前置、小红心和拍同款，纯前端与本地存储，1 周内就能落地，最直接拉动二次复拍。</p></div>
-        <div class="pm-col lg-card lg-surface"><small>验证与止损线</small><p>看 7 日复拍率和首周收藏点击率；如果首周收藏使用率低于 15%，开 A/B 测方案二或补最近拍过。</p></div>
-        <div class="pm-col risk lg-card lg-surface"><small>风险评估</small><p>上浮气泡可能被部分新用户忽略，预留切换开关；另外要做好本地与账号同步，避免换手机丢收藏。</p></div>
-      </div>`
-    $('#next').textContent='下一段：02 拍中辅助拍摄 →'
+        <div class="pm-col prio apple-group"><small>开发优先级（P0）</small><p>先上收藏前置、小红心和拍同款，纯前端与本地存储，1 周内就能落地，最直接拉动二次复拍。</p></div>
+        <div class="pm-col apple-group"><small>验证与止损线</small><p>看 7 日复拍率和首周收藏点击率；如果首周收藏使用率低于 15%，开 A/B 测方案二或补最近拍过。</p></div>
+        <div class="pm-col risk apple-group"><small>风险评估</small><p>上浮气泡可能被部分新用户忽略，预留切换开关；另外要做好本地与账号同步，避免换手机丢收藏。</p></div>
+      </div>`,'下一段：02 拍中辅助拍摄')
     return
   }
 
@@ -1066,18 +1083,18 @@ function renderChapter(ch,albumMode){
       }
     ]
 
-    $('#deck').innerHTML=`
+    setDeck(`
       <div class="hero">
         <h1>拍中怎么给提示，才能帮到新手又不烦老手</h1>
         <p class="thesis">普通人举起手机最常卡在两件事：逆光画面发黑不会调，或者构图偏散。所以只在角落给温和提醒，点不点全由用户自己决定。</p>
 
         <div class="story-frame" onclick="zoom('story_mid','画面保持干净通透，只在角落给轻提醒，决定权交还给拍照的人')">
           <img src="${P.story_mid}" alt="户外山谷手持取景构图实拍">
-          <span class="story-glass-pill">放大查看 ↗</span>
+          <span class="story-glass-pill">${ICO_EXPAND}<span>放大查看</span></span>
         </div>
         <div class="story-cap">画面依然干干净净，系统只在角落轻声给个参考，用不用由人自己定。</div>
 
-        <div class="evidence-bar lg-card lg-surface">
+        <div class="evidence-bar apple-group">
           <div class="ev-top">
             <b>评论线索与个人实测</b>
             <small>10 条去重评论 + 连续试拍记录</small>
@@ -1119,21 +1136,21 @@ function renderChapter(ch,albumMode){
           </svg>
         </div>
         <div class="comp-notes">
-          <div class="cn-col lg-card lg-surface">
+          <div class="cn-col apple-group">
             <b><i class="cn-pin">1</i>DJI Mimo / Insta360</b>
             <p>分步卡片适合云台拍脚本视频，但占屏太重，平时随手拍容易被打断。</p>
           </div>
-          <div class="cn-col lg-card lg-surface">
+          <div class="cn-col apple-group">
             <b><i class="cn-pin">2</i>美图秀秀 / 醒图</b>
             <p>人像摆拍照轮廓对齐很省事，换到风景、扫街或建筑时盖一层人影反而碍眼。</p>
           </div>
-          <div class="cn-col lg-card lg-surface">
+          <div class="cn-col apple-group">
             <b><i class="cn-pin" style="background:var(--brand)">3</i>Apple 原生相机</b>
             <p>足够干净，老手舒服，但新手拍暗或地平线歪了时完全不提醒。</p>
           </div>
         </div>
 
-        <div class="mviz-flow lg-card lg-surface">
+        <div class="mviz-flow apple-group">
           <div class="mf-step"><small>第一步</small><b>识别画面</b><span>App 内置本地 AI 判断场景和暗部反差。</span></div>
           <div class="mf-step"><small>第二步</small><b>3 秒轻提示</b><span>对应参考线旁浮短提示，3 秒后消失。</span></div>
           <div class="mf-step"><small>第三步</small><b>角落一键试</b><span>左下角透明气泡里试提亮或切参考线。</span></div>
@@ -1146,7 +1163,7 @@ function renderChapter(ch,albumMode){
           <h2>左下角气泡改版与四个典型场景</h2>
           <span>去掉小黄点和刺眼红橙，五种画幅全部收在画面内</span>
         </div>
-        <div class="grid-2" style="margin-bottom:20px">
+        <div class="grid-2" style="margin-bottom:24px">
           <div class="fig">
             <div class="anno-wrap" onclick="zoom('cu_ai_old_dual','改版前：顶部红橙条挡住天空，下面又多一条带黄点的提示')">
               <img src="${P.cu_ai_old_dual}" alt="改版前上下双弹窗">
@@ -1179,26 +1196,25 @@ function renderChapter(ch,albumMode){
       </section>
 
       <div class="pm-trio">
-        <div class="pm-col prio lg-card lg-surface"><small>开发优先级（P1 / P2）</small><p>一期先用简单亮度规则上暗部提亮和 48MP 提醒；二期再接 App 内置本地 AI（端侧 AI）做四场景构图识别。</p></div>
-        <div class="pm-col lg-card lg-surface"><small>验证与止损线</small><p>看提示点击采纳率和点了提亮又点叉取消的比例；撤销率超过 30% 说明偏亮或误触发多，立刻调低触发灵敏度。</p></div>
-        <div class="pm-col risk lg-card lg-surface"><small>风险评估</small><p>内置 AI 模型会带来安装包变大、手机发热和取景掉帧风险，必须先在主流机型灰度，并在设置里留总开关。</p></div>
-      </div>`
-    $('#next').textContent='下一段：03 拍后相册与回顾 →'
+        <div class="pm-col prio apple-group"><small>开发优先级（P1 / P2）</small><p>一期先用简单亮度规则上暗部提亮和 48MP 提醒；二期再接 App 内置本地 AI（端侧 AI）做四场景构图识别。</p></div>
+        <div class="pm-col apple-group"><small>验证与止损线</small><p>看提示点击采纳率和点了提亮又点叉取消的比例；撤销率超过 30% 说明偏亮或误触发多，立刻调低触发灵敏度。</p></div>
+        <div class="pm-col risk apple-group"><small>风险评估</small><p>内置 AI 模型会带来安装包变大、手机发热和取景掉帧风险，必须先在主流机型灰度，并在设置里留总开关。</p></div>
+      </div>`,'下一段：03 拍后相册与回顾')
     return
   }
 
-  $('#deck').innerHTML=`
+  setDeck(`
     <div class="hero">
       <h1>拍完以后，找照片和翻作品其实是两件事</h1>
       <p class="thesis">快门按下去，记录其实已经结束了。人后来反复点开相册，有时是为了赶紧找到某张图，有时是像翻自己的作品集一样回看，觉得拍得不错就顺手发出去。</p>
 
       <div class="story-frame" onclick="zoom('story_post','零散的照片堆在网格里只是文件，按胶卷和回忆整理出来，人更容易有翻看自己作品的感觉')">
         <img src="${P.story_post}" alt="咖啡馆窗边微笑回看胶片作品集">
-        <span class="story-glass-pill">放大查看 ↗</span>
+        <span class="story-glass-pill">${ICO_EXPAND}<span>放大查看</span></span>
       </div>
       <div class="story-cap">零散网格只是存文件，按胶卷和回忆理出来，人更容易生出翻看作品的满足感。</div>
 
-      <div class="evidence-bar lg-card lg-surface">
+      <div class="evidence-bar apple-group">
         <div class="ev-top">
           <b>评论线索与参考方向</b>
           <small>商店反馈 + 主流相册对比</small>
@@ -1245,15 +1261,15 @@ function renderChapter(ch,albumMode){
         </svg>
       </div>
       <div class="comp-notes">
-        <div class="cn-col lg-card lg-surface">
+        <div class="cn-col apple-group">
           <b><i class="cn-pin">1</i><i class="cn-pin" style="background:var(--brand)">2</i>Apple Photos（主要参考）</b>
           <p>年、月、全部三档不管照片多少都能用；下面单独放精选集拿来回看回忆。</p>
         </div>
-        <div class="cn-col lg-card lg-surface">
+        <div class="cn-col apple-group">
           <b><i class="cn-pin">3</i>Google Photos（没有照搬）</b>
           <p>右侧快滑条翻几万张老图很快，但没有相机风格维度，不太贴合胶片相机。</p>
         </div>
-        <div class="cn-col lg-card lg-surface">
+        <div class="cn-col apple-group">
           <b><i class="cn-pin">4</i>Lightroom（参考筛片）</b>
           <p>顶部直接按相机设备和日期筛片很准，彩焦把它换成直观的虚拟机身外观。</p>
         </div>
@@ -1280,7 +1296,7 @@ function renderChapter(ch,albumMode){
                 <circle cx="80" cy="242" r="14" fill="#dc3d26"/><text x="80" y="247" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text>
               </svg>
             </div>
-            <div class="route-arrow">→</div>
+            <div class="route-arrow">${ICO_ARROW}</div>
             <div class="anno-wrap" onclick="zoom('cu_route_grid','直接呈现相册网格列表与顶部机身、时间筛选')">
               <img src="${P.cu_route_grid}" alt="相册网格集合">
               <svg class="anno" viewBox="0 0 440 360">
@@ -1307,7 +1323,7 @@ function renderChapter(ch,albumMode){
                 <circle cx="80" cy="242" r="14" fill="#dc3d26"/><text x="80" y="247" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
               </svg>
             </div>
-            <div class="route-arrow">→</div>
+            <div class="route-arrow">${ICO_ARROW}</div>
             <div class="anno-wrap" onclick="zoom('cu_route_detail','成片详情页：点左上角相册退回列表，左下角相机和拍同款随时回去接着拍')">
               <img src="${P.cu_route_detail}" alt="成片验片详情">
               <svg class="anno" viewBox="0 0 440 360">
@@ -1349,7 +1365,7 @@ function renderChapter(ch,albumMode){
             <span class="co-num">1</span>
             <div>
               <b>收藏排前面，用机身外观找片</b>
-              <div class="sort-flow"><span>全部</span>→<span>收藏机型</span>→<span>已收藏机身</span>→<span>最近与频次</span></div>
+              <div class="sort-flow"><span>全部</span>${ICO_CHEV}<span>收藏机型</span>${ICO_CHEV}<span>已收藏机身</span>${ICO_CHEV}<span>最近与频次</span></div>
             </div>
           </div>
           <div class="co-item">
@@ -1383,7 +1399,7 @@ function renderChapter(ch,albumMode){
                 <circle cx="488" cy="252" r="13" fill="#dc3d26"/><text x="488" y="257" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
               </svg>
             </div>
-            <div class="fig-head"><b>按月整月勾选</b><button class="sync-link lg-surface" onclick="syncGran('month')">左屏切换 →</button></div>
+            <div class="fig-head"><b>按月整月勾选</b><button class="sync-link" onclick="syncGran('month')"><span>左屏切换</span>${ICO_CHEV}</button></div>
             <p class="fig-cap">选中时整张月卡白框高亮，方便一次清理或分享整月旅拍。</p>
           </div>
 
@@ -1398,7 +1414,7 @@ function renderChapter(ch,albumMode){
                 <circle cx="482" cy="265" r="23" fill="none" stroke="#4cd964" stroke-width="3.5"/>
               </svg>
             </div>
-            <div class="fig-head"><b>按年展开查看左移让位</b><button class="sync-link lg-surface" onclick="syncGran('year')">左屏切换 →</button></div>
+            <div class="fig-head"><b>按年展开查看左移让位</b><button class="sync-link" onclick="syncGran('year')"><span>左屏切换</span>${ICO_CHEV}</button></div>
             <p class="fig-cap">点选择后按钮平滑往左挪出空间，既能整年选也能点进去看。</p>
           </div>
         </div>
@@ -1419,11 +1435,10 @@ function renderChapter(ch,albumMode){
     </section>
 
     <div class="pm-trio">
-      <div class="pm-col prio lg-card lg-surface"><small>开发优先级（P0 / P1）</small><p>一期先上左下角双路径入口和全部/按月/按年通用时间轴（P0）；二期再补胶卷集和按月按年多选（P1）。</p></div>
-      <div class="pm-col lg-card lg-surface"><small>验证与止损线</small><p>看相册与胶卷集访问占比和详情分享率；胶卷集 30 天访问占比低于 15% 时，就收回到相册页里的精选入口。</p></div>
-      <div class="pm-col risk lg-card lg-surface"><small>风险评估</small><p>顶栏并列双视图有理解成本，拍后入口分流也可能让习惯原相机的老用户困惑；紧盯秒退率，异常时提供设置项切回。</p></div>
-    </div>`
-  $('#next').textContent='回到 00 总览 →'
+      <div class="pm-col prio apple-group"><small>开发优先级（P0 / P1）</small><p>一期先上左下角双路径入口和全部/按月/按年通用时间轴（P0）；二期再补胶卷集和按月按年多选（P1）。</p></div>
+      <div class="pm-col apple-group"><small>验证与止损线</small><p>看相册与胶卷集访问占比和详情分享率；胶卷集 30 天访问占比低于 15% 时，就收回到相册页里的精选入口。</p></div>
+      <div class="pm-col risk apple-group"><small>风险评估</small><p>顶栏并列双视图有理解成本，拍后入口分流也可能让习惯原相机的老用户困惑；紧盯秒退率，异常时提供设置项切回。</p></div>
+    </div>`,'回到 00 总览')
 }
 
 function sync(mode,status,albumMode){
