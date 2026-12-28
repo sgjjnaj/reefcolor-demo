@@ -1,14 +1,16 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>彩焦相机迭代方案</title><style>/* ==========================================================================
-   ReefColor Showcase — Strict Apple HIG Design System v14 (See DESIGN.md)
-   1. Single-row 48px Floating Liquid Glass Tab Pill + Detached Circular Reset Orb
-   2. Pure White Editorial Rhythm alternating with strategic #f5f5f7 grouped blocks
-   3. Quiet Silver-Crystal Rim at rest + Real 3-Channel RGB SVG Dispersion on scroll
-   4. Lightweight Silver-Hairline Mini-Viewfinders & Keynote-Grade Annotations
-   5. Balanced 39.5% / 60.5% Magazine Spread Composition
+   ReefColor Showcase — Apple HIG + bilalgursen/liquid-glass Living Physics v15
+   1. Single-row 48px Floating Liquid Glass Tab Pill + Detached 48x48 Reset Orb
+   2. Real Damped Spring Engine (stepSpring ζ=0.42):
+      - Drag-to-scrub GlassTabs with lifted clear magnifying lens & rubber-band overpull
+      - Gel-pull hover swell + drag stretch on circular reset orb & action button
+      - Press-point optical light bloom (GLOW) across glass bodies
+      - Gooey metaball droplet melt on GlassActionButton (#lg-goo)
+      - Blur-focus GlassSwap transitions on live status & CTA labels
+   3. Strict Two-Layer Apple HIG: Pure #ffffff editorial + strategic #f5f5f7 groups
    ========================================================================== */
 *{box-sizing:border-box}
 :root{
-  /* Apple Semantic Light Palette */
   --bg:#ffffff;
   --surface:#f5f5f7;
   --surface-hover:#ebebf0;
@@ -21,13 +23,9 @@
   --brand-soft:rgba(18,77,64,.09);
   --mark:#dc3d26;
 
-  /* Strict 4/8pt Spacing Tokens */
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;
-
-  /* Continuous Corner Tokens */
   --r-sm:12px;--r-md:16px;--r-lg:20px;--r-pill:999px;
 
-  /* Apple Motion Curves */
   --ease-apple:cubic-bezier(.32,.72,0,1);
   --ease-spring:cubic-bezier(.34,1.4,.64,1);
 }
@@ -42,7 +40,6 @@ html,body{
   font-variant-numeric:tabular-nums;
 }
 
-/* Balanced Magazine Spread: outer left margin ≈ inner gutter ≈ outer right margin */
 main{display:grid;grid-template-columns:39.5% 60.5%;height:100dvh;overflow:hidden;background:var(--bg)}
 .left-pane{height:100dvh;overflow:hidden;background:var(--bg);position:relative}
 iframe{width:100%;height:100%;border:0;display:block}
@@ -57,7 +54,6 @@ button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;pad
 .sf-ico-lg{width:17px;height:17px;flex:none;display:block}
 .sf-mini{width:15px;height:15px;flex:none;display:inline-block;color:var(--brand)}
 
-/* Quiet Scroll-Away Page Title Above the Floating Liquid Glass Bar */
 .page-kicker{
   display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;
   padding:var(--s-5) 4px 4px;
@@ -66,26 +62,26 @@ button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;pad
 .page-kicker span{font-size:12px;font-weight:450;color:var(--ink-3);letter-spacing:.008em}
 
 /* ==========================================================================
-   LAYER 2 — TRUE 7-LAYER APPLE LIQUID GLASS (Restrained Silver-Crystal at Rest,
-   Live 3-Channel RGB Optical Dispersion via SVG when Content Scrolls Beneath)
+   LAYER 2 — LIVING APPLE LIQUID GLASS (Optics + Press GLOW + Spring Physics)
    ========================================================================== */
 .lg-glass{
   position:relative;
   isolation:isolate;
   --mx:28%;--my:0%;--ang:132deg;--glow:0;
+  --px:50%;--py:50%;--bloom:0;--bloom-r:120px;
 }
-/* Restrained Silver-White Fresnel Rim (quiet on pure #ffffff, whisper-prismatic) */
+/* Restrained Silver-White Fresnel Rim */
 .lg-glass::before{
   content:"";
   position:absolute;inset:0;border-radius:inherit;padding:1.25px;
   background:linear-gradient(
     var(--ang),
     rgba(255,255,255,1) 0%,
-    rgba(255,224,208,.26) 16%,
+    rgba(255,224,208,.24) 16%,
     rgba(255,255,255,.94) 34%,
     rgba(255,255,255,.28) 56%,
-    rgba(192,226,255,.32) 78%,
-    rgba(224,206,255,.24) 90%,
+    rgba(192,226,255,.30) 78%,
+    rgba(224,206,255,.22) 90%,
     rgba(255,255,255,.98) 100%
   );
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
@@ -94,12 +90,13 @@ button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;pad
   mask-composite:exclude;
   pointer-events:none;z-index:4;
 }
-/* Clean Overhead Meniscus Specular + Pointer-Tracking Caustic Light */
+/* Overhead Meniscus Specular + Pointer Caustic + Tap GLOW Bloom */
 .lg-glass::after{
   content:"";
   position:absolute;inset:0;border-radius:inherit;
   background:
-    radial-gradient(200px circle at var(--mx) var(--my), rgba(255,255,255,.92) 0%, rgba(226,240,255,.18) 40%, transparent 72%),
+    radial-gradient(var(--bloom-r) circle at var(--px) var(--py), rgba(255,255,255,calc(var(--bloom) * .92)) 0%, rgba(210,236,255,calc(var(--bloom) * .32)) 42%, transparent 72%),
+    radial-gradient(200px circle at var(--mx) var(--my), rgba(255,255,255,.90) 0%, rgba(226,240,255,.16) 40%, transparent 72%),
     linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.12) 38%, transparent 62%);
   box-shadow:
     inset 0 2px 1.5px rgba(255,255,255,.98),
@@ -121,7 +118,7 @@ button{font:inherit;cursor:pointer;background:none;color:inherit;border:none;pad
   display:flex;align-items:center;gap:10px;
 }
 
-/* Single-Row Floating 48px Liquid Glass Tab Pill */
+/* Single-Row Floating 48px GlassTabs Pill (Supports Drag-to-Scrub & Rubber-Band Pull!) */
 nav.lg-tabs{
   flex:1;min-width:0;
   display:flex;align-items:center;gap:4px;
@@ -133,7 +130,9 @@ nav.lg-tabs{
     0 14px 36px -10px rgba(15,23,42,.14),
     0 3px 10px -2px rgba(15,23,42,.06),
     0 0 0 .5px rgba(15,23,42,.085);
-  overflow-x:auto;scrollbar-width:none;
+  overflow:visible;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  will-change:transform;
 }
 @supports (backdrop-filter: url(#lg-prism-bar)) {
   nav.lg-tabs{
@@ -141,10 +140,11 @@ nav.lg-tabs{
   }
 }
 
-/* Pillowy Convex Crystal Active Lens */
+/* Living Magnifying GlassLens (Spring Physics Driven by JS — Lifts & Magnifies While Moving!) */
 .lg-lens{
   position:absolute;top:4px;bottom:4px;left:0;width:0;
   border-radius:var(--r-pill);pointer-events:none;z-index:1;
+  transform-origin:center center;
   background:radial-gradient(125% 95% at 50% 6%, rgba(255,255,255,1) 0%, rgba(248,250,254,.94) 58%, rgba(232,238,247,.90) 100%);
   box-shadow:
     0 7px 18px -4px rgba(15,23,42,.16),
@@ -154,36 +154,47 @@ nav.lg-tabs{
     inset 0 -2.5px 4px rgba(145,165,190,.20),
     inset 1.5px 0 1.5px rgba(255,200,175,.14),
     inset -1.5px 0 1.5px rgba(155,215,255,.18);
-  transition:transform .42s var(--ease-apple),width .42s var(--ease-apple),box-shadow .28s ease;
+  transition:background .22s ease,box-shadow .22s ease;
   will-change:transform,width;
 }
-.lg-lens.moving{
+/* Lifted Clear Magnifying Droplet State (exact bilalgursen/liquid-glass GlassLens contract!) */
+.lg-lens.lifted{
+  z-index:6;
+  background:radial-gradient(115% 88% at 50% 10%, rgba(255,255,255,.34) 0%, rgba(244,250,255,.14) 52%, rgba(215,232,248,.22) 100%);
+  backdrop-filter:blur(.8px) saturate(155%) contrast(1.06) brightness(1.04);
+  -webkit-backdrop-filter:blur(.8px) saturate(155%) contrast(1.06) brightness(1.04);
   box-shadow:
-    0 10px 24px -4px rgba(18,77,64,.22),
-    0 2px 6px rgba(15,23,42,.09),
-    0 0 0 .5px rgba(18,77,64,.12),
-    inset 0 3px 2px rgba(255,255,255,1),
-    inset 2px 0 2.5px rgba(255,170,135,.26),
-    inset -2px 0 2.5px rgba(110,205,255,.30);
+    0 14px 32px -6px rgba(15,23,42,.24),
+    0 3px 8px rgba(15,23,42,.10),
+    0 0 0 1px rgba(255,255,255,.88),
+    inset 0 3px 2px rgba(255,255,255,.98),
+    inset 0 -3px 5px rgba(120,160,200,.24),
+    inset 2.5px 0 3px rgba(255,162,126,.34),
+    inset -2.5px 0 3px rgba(102,206,255,.38);
 }
+@supports (backdrop-filter: url(#lg-lens-mag)) {
+  .lg-lens.lifted{
+    backdrop-filter:url(#lg-lens-mag) saturate(155%) contrast(1.05) brightness(1.03);
+  }
+}
+
 nav.lg-tabs button{
   position:relative;z-index:2;flex:1;
   height:40px;padding:0 var(--s-3);border-radius:var(--r-pill);
   font-size:13px;font-weight:540;color:var(--ink-2);white-space:nowrap;
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  transition:color .22s ease,transform .22s var(--ease-spring);
+  transition:color .2s ease;
 }
-nav.lg-tabs button em{font-style:normal;font-size:11.5px;font-weight:480;opacity:.76;transition:color .22s ease,opacity .22s ease}
+nav.lg-tabs button em{font-style:normal;font-size:11.5px;font-weight:480;opacity:.76;transition:color .2s ease,opacity .2s ease}
 nav.lg-tabs button:hover{color:var(--ink)}
-nav.lg-tabs button:active{transform:scale(.96)}
 nav.lg-tabs button.active{color:var(--ink);font-weight:700}
 nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
 
-/* Detached Circular Liquid Glass Reset Orb (48x48 iOS 26 Droplet) */
+/* Detached Circular Liquid Glass Reset Orb (Spring Swell + Gel Pull Drag!) */
 .reset-orb{
   flex:none;width:48px;height:48px;border-radius:50%;
   display:inline-flex;align-items:center;justify-content:center;
-  color:var(--ink);
+  color:var(--ink);touch-action:none;user-select:none;
   background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(238,242,248,.64) 100%);
   backdrop-filter:blur(26px) saturate(185%);
   -webkit-backdrop-filter:blur(26px) saturate(185%);
@@ -191,7 +202,8 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
     0 14px 34px -10px rgba(15,23,42,.15),
     0 3px 9px -2px rgba(15,23,42,.06),
     0 0 0 .5px rgba(15,23,42,.085);
-  transition:transform .28s var(--ease-spring),box-shadow .22s ease,color .18s ease;
+  will-change:transform;
+  transition:box-shadow .22s ease,color .18s ease;
 }
 @supports (backdrop-filter: url(#lg-prism-pill)) {
   .reset-orb{
@@ -199,12 +211,11 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
   }
 }
 .reset-orb:hover{
-  transform:translateY(-1px) scale(1.03);color:var(--brand);
+  color:var(--brand);
   box-shadow:0 16px 38px -10px rgba(15,23,42,.20),0 4px 10px -2px rgba(15,23,42,.08),0 0 0 .5px rgba(15,23,42,.12);
 }
-.reset-orb:active{transform:scale(.93)}
-.reset-orb svg{transition:transform .45s var(--ease-apple)}
-.reset-orb:hover svg{transform:rotate(-45deg)}
+.reset-orb svg{transition:transform .48s var(--ease-apple)}
+.reset-orb:hover svg{transform:rotate(-50deg)}
 
 /* Clear 7-Layer Liquid Glass Pill Floating Over Rich Photography */
 .story-glass-pill{
@@ -223,7 +234,7 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
     inset 0 -2px 3px rgba(0,0,0,.26),
     inset 1.5px 0 1.5px rgba(255,170,138,.28),
     inset -1.5px 0 1.5px rgba(118,214,255,.32);
-  transition:transform .3s var(--ease-spring);
+  transition:transform .32s var(--ease-spring);
 }
 .story-glass-pill::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;
@@ -236,7 +247,7 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
     backdrop-filter:url(#lg-prism-pill) blur(2.2px) saturate(190%) brightness(1.05);
   }
 }
-.story-frame:hover .story-glass-pill{transform:scale(1.04)}
+.story-frame:hover .story-glass-pill{transform:scale(1.05)}
 
 /* Segmented Liquid Glass Control (Album Switcher) */
 .ab-switch{
@@ -259,30 +270,70 @@ nav.lg-tabs button.active em{opacity:1;color:var(--brand);font-weight:620}
     inset 0 -1.5px 2px rgba(0,0,0,.22);
 }
 
-/* Prominent Liquid Glass Primary CTA (.buttonStyle(.glassProminent)) */
-.lg-cta{
-  display:inline-flex;align-items:center;gap:6px;
-  height:40px;padding:0 var(--s-5);border-radius:var(--r-pill);
-  font-size:13.5px;font-weight:620;color:#fff;letter-spacing:-.005em;
-  background:linear-gradient(180deg,rgba(38,44,54,.92) 0%,rgba(16,19,24,.97) 100%);
+/* ==========================================================================
+   GlassActionButton — Signature Gooey Droplet Melt (bilalgursen/liquid-glass)
+   At rest: pill body + detached 42px arrow droplet; on hover: leans closer;
+   on press: arrow droplet melts into the body through a real SVG goo bridge!
+   ========================================================================== */
+.lg-action{
+  position:relative;display:inline-flex;align-items:center;gap:10px;
+  height:42px;color:#fff;user-select:none;touch-action:none;
+  will-change:transform;
+}
+/* Layer behind: SVG #lg-goo fuses body & droplet seamlessly as gap shrinks */
+.lg-goo-layer{
+  position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 1px;
+  pointer-events:none;filter:url(#lg-goo);z-index:0;
+}
+.lg-goo-body{
+  flex:1;height:40px;border-radius:999px;background:#181b22;
+}
+.lg-goo-drop{
+  width:40px;height:40px;border-radius:50%;flex:none;background:#181b22;
+  will-change:transform;
+}
+/* Crisp unblurred specular glass overlays riding cleanly on top */
+.lg-act-body{
+  position:relative;z-index:2;
+  display:inline-flex;align-items:center;height:42px;padding:0 20px;border-radius:999px;
+  font-size:13.5px;font-weight:620;letter-spacing:-.005em;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(42,48,58,.90) 0%,rgba(18,21,28,.96) 100%);
   box-shadow:
-    0 12px 28px -6px rgba(15,23,42,.32),
+    0 12px 26px -6px rgba(15,23,42,.32),
     0 3px 8px rgba(15,23,42,.15),
     inset 0 2px 1.2px rgba(255,255,255,.42),
-    inset 0 -2px 3px rgba(0,0,0,.36);
-  transition:transform .28s var(--ease-spring),box-shadow .22s ease,filter .2s ease;
+    inset 0 -2px 3px rgba(0,0,0,.38);
 }
-.lg-cta::before{
-  background:linear-gradient(var(--ang),rgba(255,255,255,.64) 0%,rgba(255,210,185,.22) 22%,rgba(255,255,255,.08) 54%,rgba(165,220,255,.28) 86%,rgba(255,255,255,.48) 100%);
+.lg-act-drop{
+  position:relative;z-index:2;flex:none;
+  width:42px;height:42px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(42,48,58,.90) 0%,rgba(18,21,28,.96) 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(15,23,42,.32),
+    0 3px 8px rgba(15,23,42,.15),
+    inset 0 2px 1.2px rgba(255,255,255,.42),
+    inset 0 -2px 3px rgba(0,0,0,.38);
+  will-change:transform;
 }
-.lg-cta::after{
+.lg-act-body::before,.lg-act-drop::before{
+  background:linear-gradient(var(--ang),rgba(255,255,255,.68) 0%,rgba(255,212,186,.24) 22%,rgba(255,255,255,.08) 54%,rgba(165,220,255,.32) 86%,rgba(255,255,255,.52) 100%);
+}
+.lg-act-body::after,.lg-act-drop::after{
   background:
-    radial-gradient(150px circle at var(--mx) var(--my), rgba(255,255,255,.26) 0%, transparent 64%),
-    linear-gradient(180deg, rgba(255,255,255,.20) 0%, transparent 48%);
+    radial-gradient(var(--bloom-r) circle at var(--px) var(--py), rgba(255,255,255,calc(var(--bloom) * .42)) 0%, transparent 66%),
+    radial-gradient(140px circle at var(--mx) var(--my), rgba(255,255,255,.26) 0%, transparent 64%),
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, transparent 48%);
   box-shadow:none;
 }
-.lg-cta:hover{transform:translateY(-1.5px);filter:brightness(1.07);box-shadow:0 16px 32px -6px rgba(15,23,42,.40),inset 0 2px 1.2px rgba(255,255,255,.50)}
-.lg-cta:active{transform:scale(.96)}
+.lg-action.merged .lg-act-drop{
+  box-shadow:none;background:transparent;
+}
+.lg-action.merged .lg-act-drop::before,.lg-action.merged .lg-act-drop::after{opacity:0}
+
+/* GlassSwap blur-focus label transition */
+.lg-swap{display:inline-block;transition:filter .24s var(--ease-apple),opacity .24s ease,transform .24s var(--ease-apple)}
+.lg-swap.out{filter:blur(4px);opacity:.15;transform:translateY(2px)}
 
 /* ==========================================================================
    LAYER 1 — ALTERNATING PURE WHITE EDITORIAL & STRATEGIC #f5f5f7 SURFACES
@@ -310,11 +361,7 @@ h1{
   margin:var(--s-3) 2px 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);letter-spacing:.006em;
 }
 
-/* Strategic Grouped Surface (#f5f5f7 — used ONLY for Evidence, Inset Directory & Flow) */
-.apple-group{
-  background:var(--surface);
-  border-radius:var(--r-lg);
-}
+.apple-group{background:var(--surface);border-radius:var(--r-lg)}
 
 .evidence-bar{
   margin-top:var(--s-5);padding:var(--s-4) var(--s-5);
@@ -333,7 +380,6 @@ h1{
   padding:4px var(--s-3);border-radius:var(--r-pill);
 }
 
-/* Pure White Open Editorial Rows (Breaks up repetitive gray blocks!) */
 .persona-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-6);margin-top:var(--s-6)}
 .persona-col{padding-top:var(--s-3);border-top:1px solid var(--sep-strong)}
 .persona-col b{display:block;font-size:14px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.008em}
@@ -346,10 +392,7 @@ h1{
 .basis-item b{display:block;font-size:14.5px;font-weight:660;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
 .basis-item p{margin:0;font-size:12.5px;line-height:1.58;color:var(--ink-2)}
 
-/* Authentic Apple iOS/macOS Inset Grouped List (Strategic #f5f5f7 Anchor!) */
-.dir-list{
-  background:var(--surface);border-radius:var(--r-lg);overflow:hidden;
-}
+.dir-list{background:var(--surface);border-radius:var(--r-lg);overflow:hidden}
 .dir-row{
   position:relative;width:100%;text-align:left;
   padding:var(--s-4) var(--s-5);
@@ -377,7 +420,6 @@ h1{
 }
 .dir-row:hover .dir-go{transform:translateX(3px)}
 
-/* Sections (Generous Apple Breathing Space) */
 .sec{border-top:1px solid var(--sep);padding:var(--s-8) 0}
 .sec-head{
   display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
@@ -391,7 +433,6 @@ h1{
 
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5);align-items:start}
 
-/* Figures (100% natural aspect ratio, clean frameless Apple media presentation) */
 .fig{display:flex;flex-direction:column;gap:var(--s-2)}
 .fig.hl .anno-wrap{box-shadow:0 0 0 1.8px var(--brand)}
 .anno-wrap{
@@ -410,7 +451,6 @@ h1{
 .fig.hl .pill-tag{background:var(--brand);color:#fff}
 .fig-cap{margin:0;padding:0 2px;font-size:12.5px;line-height:1.56;color:var(--ink-2);text-wrap:pretty}
 
-/* Competitor Strip (Pure White Editorial Columns — Calm Keynote Pins) */
 .comp-notes{margin-top:var(--s-5);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
 .cn-col{padding-top:var(--s-3);border-top:1px solid var(--sep-strong)}
 .cn-col b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:4px}
@@ -429,7 +469,6 @@ h1{
 .mf-step b{display:block;font-size:13px;font-weight:660;color:var(--ink);margin-bottom:2px}
 .mf-step span{display:block;font-size:12px;line-height:1.48;color:var(--ink-2)}
 
-/* 4-Scene Lightweight Silver-Hairline Mini-Viewfinder Cards (Harmonized with Silver 17 Pro Max) */
 .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
 .pv-card{display:flex;flex-direction:column;gap:var(--s-2)}
 .pv-frame{
@@ -477,7 +516,6 @@ h1{
 .pv-meta b{font-size:13.5px;font-weight:660;color:var(--ink)}
 .pv-meta small{font-size:12.5px;line-height:1.50;color:var(--ink-2)}
 
-/* Dual-Path Route Rows */
 .route-stack{display:flex;flex-direction:column;gap:var(--s-5)}
 .route-row{
   display:grid;grid-template-columns:30% 1fr;gap:var(--s-5);align-items:center;
@@ -491,7 +529,6 @@ h1{
 .route-visuals{display:grid;grid-template-columns:1fr 20px 1fr;gap:var(--s-2);align-items:center}
 .route-arrow{display:flex;justify-content:center;color:var(--brand)}
 
-/* Album Split Anatomy + Rolls */
 .split-anno{display:grid;grid-template-columns:46% 1fr;gap:var(--s-5);align-items:start}
 .callouts{display:flex;flex-direction:column;gap:var(--s-4)}
 .co-item{display:flex;gap:var(--s-3);align-items:flex-start}
@@ -518,7 +555,6 @@ h1{
 .sync-link:hover{background:rgba(18,77,64,.14);transform:translateX(1px)}
 .sync-link:active{transform:scale(.96)}
 
-/* Pure White Open Editorial 3-Column Bottom Strip: Priority | Threshold | Risk */
 .pm-trio{
   border-top:1px solid var(--sep);padding:var(--s-8) 0 var(--s-2);
   display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-6);
@@ -541,7 +577,8 @@ footer{
   display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);
   border-top:1px solid var(--sep);padding-top:var(--s-5);margin-top:var(--s-6);
 }
-footer small{font-size:12.5px;color:var(--ink-3);letter-spacing:.008em}
+footer small{font-size:12.5px;color:var(--ink-3);letter-spacing:.008em;transition:filter .22s ease,opacity .22s ease}
+footer small.swap-out{filter:blur(3px);opacity:.25}
 
 dialog{
   border:none;background:rgba(14,16,20,.88);
@@ -553,10 +590,9 @@ dialog::backdrop{background:rgba(10,12,16,.64);backdrop-filter:blur(10px)}
 dialog img{max-width:84vw;max-height:78vh;border-radius:14px;display:block;margin:0 auto}
 dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var(--s-3) 0 0}
 
-/* Accessibility Fallbacks (Apple HIG Mandatory) */
 @media (prefers-reduced-motion: reduce){
   #deck.deck-enter{animation:none!important}
-  .lg-lens,.reset-orb,.lg-cta,.story-frame img,.story-glass-pill,.dir-row,.dir-go,.pv-frame{transition:none!important}
+  .lg-lens,.reset-orb,.lg-action,.story-frame img,.story-glass-pill,.dir-row,.dir-go,.pv-frame,.lg-swap{transition:none!important}
   .lg-glass:hover{--glow:0}
 }
 @media (prefers-reduced-transparency: reduce),(prefers-contrast: more){
@@ -573,9 +609,8 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
   .left-pane{height:68dvh}
   article{padding:0 var(--s-4) var(--s-8)}
   .top-sticky{padding:var(--s-3) 0 var(--s-2)}
-  nav.lg-tabs{height:48px}
+  nav.lg-tabs{height:48px;overflow-x:auto}
   nav.lg-tabs button{height:40px}
-  .lg-cta{height:44px}
   .grid-2,.persona-row,.basis-grid,.comp-notes,.mviz-flow,.pv-grid,.route-row,.split-anno,.pm-trio{grid-template-columns:1fr}
   .dir-row{grid-template-columns:1fr;gap:var(--s-2)}
   .dir-prio{width:fit-content;padding:4px var(--s-3)}
@@ -597,8 +632,9 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
       <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
       <feColorMatrix in="prism" type="saturate" values="1.45"/>
     </filter>
+    <!-- Clear Convex Magnifying Lens Refraction (used on Clear Photo Pills & Lifted GlassTabs Lens) -->
     <filter id="lg-prism-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.65" result="blur"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.45" result="blur"/>
       <feImage id="lg-map-pill" href="" preserveAspectRatio="none" result="map"/>
       <feDisplacementMap id="lg-disp-pill-r" in="blur" in2="map" scale="28" xChannelSelector="R" yChannelSelector="G" result="dR"/>
       <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rC"/>
@@ -608,7 +644,26 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
       <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bC"/>
       <feBlend in="rC" in2="gC" mode="screen" result="rg"/>
       <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
-      <feColorMatrix in="prism" type="saturate" values="1.58"/>
+      <feColorMatrix in="prism" type="saturate" values="1.55"/>
+    </filter>
+    <!-- Sharp Clear Magnifying Lens specifically tuned for Lifted GlassTabs traveling over text -->
+    <filter id="lg-lens-mag" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feImage id="lg-map-lens" href="" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap id="lg-disp-lens-r" in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rC"/>
+      <feDisplacementMap id="lg-disp-lens-g" in="SourceGraphic" in2="map" scale="17" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gC"/>
+      <feDisplacementMap id="lg-disp-lens-b" in="SourceGraphic" in2="map" scale="12" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bC"/>
+      <feBlend in="rC" in2="gC" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="bC" mode="screen" result="prism"/>
+      <feColorMatrix in="prism" type="saturate" values="1.35"/>
+    </filter>
+    <!-- Gooey Liquid Metaball Fusion Filter for GlassActionButton droplet melt -->
+    <filter id="lg-goo" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="g"/>
+      <feComposite in="SourceGraphic" in2="g" operator="atop"/>
     </filter>
     <!-- Soft subtle shadow for Apple Keynote thin annotation strokes -->
     <filter id="anno-sh" x="-15%" y="-15%" width="130%" height="130%">
@@ -635,7 +690,16 @@ dialog p{text-align:center;font-size:13px;color:rgba(255,255,255,.84);margin:var
       <section id="deck"></section>
       <footer>
         <small id="status"></small>
-        <button id="next" class="lg-cta lg-glass"></button>
+        <button id="next" class="lg-action" aria-label="切换下一章节">
+          <span class="lg-goo-layer" aria-hidden="true">
+            <span class="lg-goo-body"></span>
+            <span class="lg-goo-drop"></span>
+          </span>
+          <span class="lg-act-body lg-glass"><span id="next-label" class="lg-swap"></span></span>
+          <span class="lg-act-drop lg-glass" aria-hidden="true">
+            <svg class="sf-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          </span>
+        </button>
       </footer>
     </article>
   </div>
@@ -704,31 +768,293 @@ function zoom(key,cap){
   dlg.showModal()
 }
 
-let navInit=false
+const REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* ==========================================================================
+   Exact Damped Harmonic Spring Solver (ported from bilalgursen/liquid-glass)
+   `omega` = 2*PI/response (rad/s), `zeta` = damping ratio (<1 bounces).
+   Loop runs ONLY while springs move — 0% CPU at rest.
+   ========================================================================== */
+function makeSpring(x=0){return {x,v:0}}
+function stepSpring(s,target,response,damping,dt){
+  let omega=(2*Math.PI)/response,zeta=damping,d=s.x-target
+  if(zeta>0.9995){
+    let b=s.v+omega*d,e=Math.exp(-omega*dt)
+    s.x=target+(d+b*dt)*e;s.v=(s.v-omega*b*dt)*e
+  }else{
+    let wd=omega*Math.sqrt(1-zeta*zeta),b=(s.v+zeta*omega*d)/wd,e=Math.exp(-zeta*omega*dt)
+    let c=Math.cos(wd*dt),sn=Math.sin(wd*dt),x=(d*c+b*sn)*e
+    s.x=target+x;s.v=e*wd*(b*c-d*sn)-zeta*omega*x
+  }
+  let sc=Math.max(1,Math.abs(target))
+  if(Math.abs(s.x-target)<5e-4*sc&&Math.abs(s.v)<0.005*sc){s.x=target;s.v=0;return false}
+  return true
+}
+function softClamp(x,lo,hi){
+  let edge=Math.min(Math.max(x,lo),hi),tail=(hi-lo)/3
+  return tail>0?edge+tail*Math.tanh((0.55*(x-edge))/tail):edge
+}
+
+/* Shared rAF Spring Scheduler (auto-sleeps at rest) */
+const drivers=new Set()
+let physRaf=0,physLast=0
+function wakePhysics(){
+  if(physRaf||REDUCED)return
+  physLast=performance.now()
+  physRaf=requestAnimationFrame(physTick)
+}
+function physTick(now){
+  physRaf=0
+  let dt=Math.min(Math.max((now-physLast)/1000,0.001),0.04)
+  physLast=now
+  let any=false
+  drivers.forEach(fn=>{if(fn(dt))any=true})
+  if(any)physRaf=requestAnimationFrame(physTick)
+}
+
+/* Tap-point Optical Press Bloom (GLOW rule from bilalgursen/liquid-glass) */
+function triggerGlow(el,clientX,clientY){
+  if(!el||REDUCED)return
+  let rc=el.getBoundingClientRect()
+  if(!rc.width||!rc.height)return
+  let px=((clientX-rc.left)/rc.width)*100,py=((clientY-rc.top)/rc.height)*100
+  el.style.setProperty('--px',px.toFixed(1)+'%')
+  el.style.setProperty('--py',py.toFixed(1)+'%')
+  let t0=performance.now(),baseR=Math.max(rc.height*1.65,70)
+  const step=()=>{
+    let elap=(performance.now()-t0)/1000
+    let amp=elap<0.14?Math.min(1,elap/0.045):Math.max(0,Math.exp(-(elap-0.14)*5.2))
+    let rad=baseR*(1+Math.min(elap,0.7)*2.4)
+    el.style.setProperty('--bloom',amp.toFixed(3))
+    el.style.setProperty('--bloom-r',rad.toFixed(0)+'px')
+    if(amp>0.01)requestAnimationFrame(step)
+    else el.style.setProperty('--bloom','0')
+  }
+  requestAnimationFrame(step)
+}
+
+/* ==========================================================================
+   Living GlassTabs Controller:
+   - Spring travel + velocity-driven liquid stretch (createFlex)
+   - Lifted clear magnifying droplet over text while moving/dragging
+   - Drag-to-scrub across tabs + rubber-band bar overpull past either end
+   ========================================================================== */
+const tabPhys={
+  x:makeSpring(0),w:makeSpring(0),
+  lift:makeSpring(0),flexX:makeSpring(1),flexY:makeSpring(1),
+  barPullX:makeSpring(0),barStretchX:makeSpring(1),
+  tx:0,tw:0,dragging:false,dragStartX:0,dragMoved:false,dragTab:0,
+  hangUntil:0,inited:false
+}
+
+function measureTab(i){
+  let nav=$('nav.lg-tabs'),btns=nav&&nav.querySelectorAll('button')
+  let btn=btns&&btns[i]
+  return btn?{x:btn.offsetLeft,w:btn.offsetWidth}:null
+}
+function moveLens(activeIdx,animate=true){
+  let box=measureTab(activeIdx)
+  if(!box)return
+  tabPhys.tx=box.x;tabPhys.tw=box.w
+  if(!animate||REDUCED||!tabPhys.inited){
+    tabPhys.x.x=box.x;tabPhys.x.v=0
+    tabPhys.w.x=box.w;tabPhys.w.v=0
+    tabPhys.lift.x=0;tabPhys.lift.v=0
+    tabPhys.flexX.x=1;tabPhys.flexY.x=1
+    tabPhys.inited=true
+    applyLensDom()
+    return
+  }
+  tabPhys.hangUntil=performance.now()+230
+  wakePhysics()
+}
+function applyLensDom(){
+  let nav=$('nav.lg-tabs'),lens=nav&&nav.querySelector('.lg-lens')
+  if(!lens)return
+  let l=Math.max(0,tabPhys.lift.x)
+  let sx=(1+0.07*l)*tabPhys.flexX.x
+  let sy=(1+0.26*l)*tabPhys.flexY.x
+  lens.classList.toggle('lifted',l>0.14)
+  lens.style.width=tabPhys.w.x.toFixed(2)+'px'
+  lens.style.transform='translate3d('+tabPhys.x.x.toFixed(2)+'px,0,0) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')'
+  if(nav){
+    let px=tabPhys.barPullX.x,bsx=tabPhys.barStretchX.x,bsy=1/Math.sqrt(Math.max(bsx,0.85))
+    nav.style.transform=(Math.abs(px)>0.05||Math.abs(bsx-1)>0.001)
+      ?'translate3d('+px.toFixed(2)+'px,0,0) scale('+bsx.toFixed(4)+','+bsy.toFixed(4)+')':''
+  }
+}
+
+drivers.add(dt=>{
+  let moving=false
+  let settleResp=tabPhys.dragging?0.18:0.38
+  if(stepSpring(tabPhys.x,tabPhys.tx,settleResp,0.84,dt))moving=true
+  if(stepSpring(tabPhys.w,tabPhys.tw,0.26,0.96,dt))moving=true
+
+  let speed=Math.abs(tabPhys.x.v)
+  let wantLift=(tabPhys.dragging||performance.now()<tabPhys.hangUntil||Math.abs(tabPhys.x.x-tabPhys.tx)>8)?1:0
+  if(stepSpring(tabPhys.lift,wantLift,wantLift?0.22:0.34,wantLift?0.78:0.95,dt))moving=true
+  if(wantLift&&performance.now()<tabPhys.hangUntil)moving=true
+
+  /* Velocity-driven gel stretch: lengthens when accelerating, gathers on brake */
+  let stretch=Math.min(speed/2400,0.16)
+  let tfx=1+stretch,tfy=1-stretch*0.58
+  if(stepSpring(tabPhys.flexX,tfx,0.40,0.56,dt))moving=true
+  if(stepSpring(tabPhys.flexY,tfy,0.40,0.56,dt))moving=true
+
+  if(!tabPhys.dragging){
+    if(stepSpring(tabPhys.barPullX,0,0.46,0.42,dt))moving=true
+    if(stepSpring(tabPhys.barStretchX,1,0.46,0.42,dt))moving=true
+  }
+  applyLensDom()
+  return moving
+})
+
 function initTabs(){
   let nav=$('nav.lg-tabs')
   if(!nav)return
-  nav.innerHTML='<span class="lg-lens" aria-hidden="true"></span>'+chapters.map(([a,b],i)=>'<button role="tab" onclick="go('+i+')">'+a+(b?'<em>'+b+'</em>':'')+'</button>').join('')
-  window.addEventListener('resize',()=>moveLens(index,false))
-  requestAnimationFrame(()=>moveLens(index,false))
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveLens(index,false))
-}
-function moveLens(activeIdx,animate=true){
-  let nav=$('nav.lg-tabs'),lens=nav&&nav.querySelector('.lg-lens')
-  let btns=nav&&nav.querySelectorAll('button')
-  let btn=btns&&btns[activeIdx]
-  if(!lens||!btn)return
-  if(!animate)lens.style.transition='none'
-  lens.style.width=btn.offsetWidth+'px'
-  lens.style.transform='translate3d('+btn.offsetLeft+'px,0,0)'
-  if(animate){
-    lens.classList.add('moving')
-    clearTimeout(lens._t)
-    lens._t=setTimeout(()=>lens.classList.remove('moving'),380)
-  }else{
-    lens.offsetWidth
-    lens.style.transition=''
+  nav.innerHTML='<span class="lg-lens" aria-hidden="true"></span>'+chapters.map(([a,b],i)=>'<button role="tab" data-idx="'+i+'">'+a+(b?'<em>'+b+'</em>':'')+'</button>').join('')
+
+  nav.addEventListener('pointerdown',e=>{
+    if(e.button&&e.button!==0)return
+    let rc=nav.getBoundingClientRect()
+    triggerGlow(nav,e.clientX,e.clientY)
+    tabPhys.dragging=true;tabPhys.dragMoved=false;tabPhys.dragStartX=e.clientX
+    let rel=e.clientX-rc.left
+    let btns=[...nav.querySelectorAll('button')]
+    let hit=btns.findIndex(b=>rel>=b.offsetLeft&&rel<=b.offsetLeft+b.offsetWidth)
+    tabPhys.dragTab=hit>=0?hit:index
+    let b=measureTab(tabPhys.dragTab)
+    if(b){tabPhys.tx=b.x;tabPhys.tw=b.w}
+    tabPhys.hangUntil=performance.now()+180
+    try{nav.setPointerCapture(e.pointerId)}catch(_){}
+    wakePhysics()
+  })
+  nav.addEventListener('pointermove',e=>{
+    if(!tabPhys.dragging)return
+    if(Math.abs(e.clientX-tabPhys.dragStartX)>5)tabPhys.dragMoved=true
+    let rc=nav.getBoundingClientRect(),btns=[...nav.querySelectorAll('button')]
+    if(!btns.length)return
+    let minX=btns[0].offsetLeft,last=btns[btns.length-1],maxX=last.offsetLeft
+    let rel=e.clientX-rc.left
+    /* Rubber-band overpull past either end (TAB_BAR.pull = 32px tanh curve) */
+    let over=rel<0?rel:(rel>rc.width?rel-rc.width:0)
+    if(over!==0){
+      let clamped=Math.sign(over)*Math.min(Math.abs(over),120)
+      tabPhys.barPullX.x=Math.tanh(clamped/75)*18
+      tabPhys.barStretchX.x=1+Math.min(Math.abs(over)/680,0.065)
+    }else{
+      tabPhys.barPullX.x=0;tabPhys.barStretchX.x=1
+    }
+    let nearest=0,bestD=1e9
+    btns.forEach((b,i)=>{let d=Math.abs(rel-(b.offsetLeft+b.offsetWidth/2));if(d<bestD){bestD=d;nearest=i}})
+    tabPhys.dragTab=nearest
+    let curB=btns[nearest],half=curB.offsetWidth/2
+    let targetLeft=softClamp(rel-half,minX,maxX)
+    tabPhys.tx=tabPhys.dragMoved?targetLeft:curB.offsetLeft
+    tabPhys.tw=curB.offsetWidth
+    wakePhysics()
+  })
+  const endDrag=()=>{
+    if(!tabPhys.dragging)return
+    tabPhys.dragging=false
+    let chosen=tabPhys.dragTab
+    if(chosen!==index)go(chosen)
+    else moveLens(index,true)
+    wakePhysics()
   }
+  nav.addEventListener('pointerup',endDrag)
+  nav.addEventListener('pointercancel',endDrag)
+  nav.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();go((index+1)%4)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();go((index+3)%4)}
+  })
+
+  window.addEventListener('resize',()=>{if(!tabPhys.dragging&&tabPhys.lift.x<0.05)moveLens(index,false)})
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!tabPhys.dragging&&tabPhys.lift.x<0.05)moveLens(index,false)})
+}
+
+/* ==========================================================================
+   Gel-Pull & Hover Swell (ζ = 0.42) for Floating Glass Controls (.reset-orb)
+   ========================================================================== */
+function attachGelPull(el,maxReach=7){
+  if(!el||REDUCED)return
+  let s={x:makeSpring(0),y:makeSpring(0),sc:makeSpring(1),sx:makeSpring(1),sy:makeSpring(1)}
+  let hovered=false,down=false,ox=0,oy=0,tx=0,ty=0,tsx=1,tsy=1
+  drivers.add(dt=>{
+    let m=false
+    let r=down?0.16:0.48,d=down?0.85:0.42
+    if(stepSpring(s.x,tx,r,d,dt))m=true
+    if(stepSpring(s.y,ty,r,d,dt))m=true
+    let tsc=down?1.08:(hovered?1.06:1)
+    if(stepSpring(s.sc,tsc,0.34,0.42,dt))m=true
+    if(stepSpring(s.sx,tsx,r,d,dt))m=true
+    if(stepSpring(s.sy,tsy,r,d,dt))m=true
+    el.style.transform='translate3d('+s.x.x.toFixed(2)+'px,'+s.y.x.toFixed(2)+'px,0) scale('+(s.sc.x*s.sx.x).toFixed(4)+','+(s.sc.x*s.sy.x).toFixed(4)+')'
+    return m
+  })
+  el.addEventListener('pointerenter',()=>{hovered=true;wakePhysics()})
+  el.addEventListener('pointerleave',()=>{hovered=false;if(!down)wakePhysics()})
+  el.addEventListener('pointerdown',e=>{
+    down=true;ox=e.clientX;oy=e.clientY
+    triggerGlow(el,e.clientX,e.clientY)
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    wakePhysics()
+  })
+  el.addEventListener('pointermove',e=>{
+    if(!down)return
+    let dx=e.clientX-ox,dy=e.clientY-oy
+    tx=Math.tanh(dx/48)*maxReach;ty=Math.tanh(dy/48)*maxReach
+    let mag=Math.hypot(tx,ty)/Math.max(maxReach,1)
+    let st=1+mag*0.10
+    tsx=Math.abs(dx)>=Math.abs(dy)?st:1/Math.sqrt(st)
+    tsy=Math.abs(dy)>Math.abs(dx)?st:1/Math.sqrt(st)
+    wakePhysics()
+  })
+  const up=()=>{if(!down)return;down=false;tx=0;ty=0;tsx=1;tsy=1;wakePhysics()}
+  el.addEventListener('pointerup',up)
+  el.addEventListener('pointercancel',up)
+}
+
+/* ==========================================================================
+   GlassActionButton — Gooey Droplet Melt + Swell + Blur Swap on Bottom CTA
+   ========================================================================== */
+const actPhys={dropX:makeSpring(0),sc:makeSpring(1),targetDropX:0,hovered:false,merging:false}
+function initActionBtn(){
+  let btn=$('#next')
+  if(!btn)return
+  let gooDrop=btn.querySelector('.lg-goo-drop'),visDrop=btn.querySelector('.lg-act-drop')
+  let bodyEl=btn.querySelector('.lg-act-body')
+  drivers.add(dt=>{
+    let m=false
+    let resp=actPhys.merging?0.26:0.46,damp=actPhys.merging?0.78:0.44
+    if(stepSpring(actPhys.dropX,actPhys.targetDropX,resp,damp,dt))m=true
+    let tsc=actPhys.merging?1.045:(actPhys.hovered?1.03:1)
+    if(stepSpring(actPhys.sc,tsc,0.34,0.42,dt))m=true
+    let tx=actPhys.dropX.x
+    if(gooDrop)gooDrop.style.transform='translate3d('+tx.toFixed(2)+'px,0,0)'
+    if(visDrop)visDrop.style.transform='translate3d('+tx.toFixed(2)+'px,0,0)'
+    btn.style.transform='scale('+actPhys.sc.x.toFixed(4)+')'
+    return m
+  })
+  btn.addEventListener('pointerenter',()=>{actPhys.hovered=true;if(!actPhys.merging)actPhys.targetDropX=-4;wakePhysics()})
+  btn.addEventListener('pointerleave',()=>{actPhys.hovered=false;if(!actPhys.merging)actPhys.targetDropX=0;wakePhysics()})
+  btn.addEventListener('click',e=>{
+    triggerGlow(bodyEl,e.clientX,e.clientY)
+    triggerGlow(visDrop,e.clientX,e.clientY)
+    if(REDUCED){go((index+1)%4);return}
+    /* Melt the detached arrow droplet liquidly into the pill body, then bud back out */
+    actPhys.merging=true
+    actPhys.targetDropX=-28
+    btn.classList.add('merged')
+    wakePhysics()
+    setTimeout(()=>{go((index+1)%4)},165)
+    setTimeout(()=>{
+      actPhys.merging=false
+      actPhys.targetDropX=actPhys.hovered?-4:0
+      btn.classList.remove('merged')
+      wakePhysics()
+    },460)
+  })
 }
 
 /* Bake SDF rounded-capsule bezel refraction map into SVG <feImage> (Snell edge curve) */
@@ -763,6 +1089,39 @@ function bakeRefractionMap(w,h,radius,strength){
   }catch(e){return null}
 }
 
+/* Bake convex dome magnifying map for the lifted GlassLens traveling over tab text */
+function bakeLensMagMap(w,h,radius){
+  try{
+    let cv=document.createElement('canvas');cv.width=w;cv.height=h
+    let ctx=cv.getContext('2d');if(!ctx)return null
+    let hx=w/2,hy=h/2,minH=Math.min(hx,hy),r=Math.min(radius,minH)
+    let offs=new Float32Array(w*h*2),max=0
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+        let px=x+0.5-hx,py=y+0.5-hy
+        let dx=Math.abs(px)-(hx-r),dy=Math.abs(py)-(hy-r)
+        let d=Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)-r
+        let edge=Math.min(Math.max(1-Math.abs(d)/minH,0),1)
+        let t=Math.min(Math.max((d-1.5)/-2,0),1),sm=t*t*(3-2*t)
+        let len=Math.max(Math.hypot(px,py),1e-4)
+        /* Mild center magnification (-0.09*p) + curved edge bend */
+        let ox=(-px*0.09+(-px/len)*0.045*Math.pow(edge,6)*w)*sm
+        let oy=(-py*0.14+(-py/len)*0.045*Math.pow(edge,6)*h)*sm
+        let idx=(y*w+x)*2;offs[idx]=ox;offs[idx+1]=oy
+        let a=Math.max(Math.abs(ox),Math.abs(oy));if(a>max)max=a
+      }
+    }
+    let scale=Math.max(max*2,1),img=ctx.createImageData(w,h),data=img.data
+    for(let i=0;i<w*h;i++){
+      data[i*4]=Math.round((offs[i*2]/scale+0.5)*255)
+      data[i*4+1]=Math.round((offs[i*2+1]/scale+0.5)*255)
+      data[i*4+2]=128;data[i*4+3]=255
+    }
+    ctx.putImageData(img,0,0)
+    return {href:cv.toDataURL(),scale:Math.round(scale*10)/10}
+  }catch(e){return null}
+}
+
 function initLiquidGlass(){
   let bar=bakeRefractionMap(240,48,24,0.042)
   if(bar){
@@ -782,7 +1141,17 @@ function initLiquidGlass(){
     if(g)g.setAttribute('scale',s.toFixed(1))
     if(b)b.setAttribute('scale',(s*0.68).toFixed(1))
   }
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  let lmag=bakeLensMagMap(140,44,22)
+  if(lmag){
+    let m=$('#lg-map-lens');if(m)m.setAttribute('href',lmag.href)
+    let s=Math.min(lmag.scale,20)
+    let r=$('#lg-disp-lens-r'),g=$('#lg-disp-lens-g'),b=$('#lg-disp-lens-b')
+    if(r)r.setAttribute('scale',(s*1.25).toFixed(1))
+    if(g)g.setAttribute('scale',s.toFixed(1))
+    if(b)b.setAttribute('scale',(s*0.75).toFixed(1))
+  }
+  attachGelPull($('.reset-orb'),8)
+  if(REDUCED)return
   let raf=0,lastE=null
   document.addEventListener('pointermove',e=>{
     lastE=e
@@ -805,15 +1174,22 @@ function initLiquidGlass(){
 
 initTabs()
 initLiquidGlass()
-$('#next').onclick=()=>go((index+1)%4)
+initActionBtn()
 
 function updateNav(activeIdx){
   document.querySelectorAll('nav.lg-tabs button').forEach((el,j)=>{
     el.classList.toggle('active',activeIdx===j)
     el.setAttribute('aria-selected',activeIdx===j?'true':'false')
   })
-  moveLens(activeIdx,navInit)
-  navInit=true
+  moveLens(activeIdx,tabPhys.inited)
+}
+
+function swapText(el,text){
+  if(!el)return
+  if(!el.textContent||el.textContent===text||REDUCED){el.textContent=text;return}
+  el.classList.add('out')
+  clearTimeout(el._st)
+  el._st=setTimeout(()=>{el.textContent=text;el.classList.remove('out')},115)
 }
 
 function setDeck(html,ctaText){
@@ -822,7 +1198,7 @@ function setDeck(html,ctaText){
   deck.innerHTML=html
   void deck.offsetWidth
   deck.classList.add('deck-enter')
-  $('#next').innerHTML='<span>'+ctaText+'</span>'+ICO_CHEV
+  swapText($('#next-label'),ctaText)
 }
 
 /* Lightweight Silver-Hairline Mini-Viewfinder Card (Harmonized with Silver iPhone 17 Pro Max) */
@@ -1472,7 +1848,15 @@ function renderChapter(ch,albumMode){
 }
 
 function sync(mode,status,albumMode){
-  $('#status').textContent=status
+  let st=$('#status')
+  if(st&&st.textContent!==status){
+    if(!st.textContent||REDUCED)st.textContent=status
+    else{
+      st.classList.add('swap-out')
+      clearTimeout(st._t)
+      st._t=setTimeout(()=>{st.textContent=status;st.classList.remove('swap-out')},110)
+    }
+  }
   if(!bootReady){lastCamMode=mode;return}
   if(mode===lastCamMode&&(!albumMode||albumMode===curAlb))return
   lastCamMode=mode
